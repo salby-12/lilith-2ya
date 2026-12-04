@@ -91,7 +91,18 @@
             <div class="panel-title"><span class="panel-icon green-icon">✦</span><div><h3>نبض الشات</h3><p>آخر رسائل مجتمع Kick</p></div></div>
             <span class="refresh-indicator"><span class="status-pulse"></span> تحديث تلقائي</span>
           </div>
-          <label class="search-box chat-search"><span aria-hidden="true">⌕</span><input id="chat-search" type="search" placeholder="ابحث في الرسائل…" autocomplete="off"></label>
+          <div class="chat-tools">
+            <label class="search-box chat-search"><span aria-hidden="true">⌕</span><input id="chat-search" type="search" placeholder="ابحث في الرسائل…" autocomplete="off"></label>
+            <details class="chat-import">
+              <summary>استيراد JSON</summary>
+              <div class="chat-import-panel">
+                <label for="chat-json-input">الصق استجابة Network بصيغة JSON</label>
+                <textarea id="chat-json-input" rows="5" placeholder='{"data":[{"id":1,"content":"مرحباً","created_at":"...","sender":{"username":"viewer","identity":{"color":"#ff7fc0"}}}]}'></textarea>
+                <button class="button button-ghost chat-import-button" id="chat-import-button" type="button">عرض الرسائل</button>
+                <span class="chat-import-status" id="chat-import-status" role="status"></span>
+              </div>
+            </details>
+          </div>
           <div class="chat-feed" id="chat-feed" aria-live="polite"><div class="empty-state">جارٍ جلب سجل الشات…</div></div>
           <div class="chat-footer"><span id="chat-updated">التحديث كل 30 ثانية</span><a href="https://kick.com/lilith_2ya" target="_blank" rel="noopener noreferrer">افتح الشات المباشر <span aria-hidden="true">↗</span></a></div>
         </article>
@@ -113,15 +124,16 @@
           <div class="media-list" id="clips-list"><div class="empty-state">جارٍ التحميل…</div></div>
         </article>
         <article class="panel content-panel compact-panel">
-          <div class="panel-heading"><div class="panel-title"><span class="panel-icon pink-icon">◎</span><div><h3>تحديات القناة</h3><p>التوقعات والتفاعل</p></div></div></div>
-          <div class="prediction-content" id="prediction-content"><div class="empty-state">جارٍ التحقق…</div></div>
+          <div class="prediction-block" id="prediction-block">
+            <div class="panel-heading"><div class="panel-title"><span class="panel-icon pink-icon">◎</span><div><h3>تحديات القناة</h3><p>التوقعات والتفاعل</p></div></div></div>
+            <div class="prediction-content" id="prediction-content"><div class="empty-state">جارٍ التحقق…</div></div>
+          </div>
           <div class="category-block"><span class="subheading">آخر التصنيفات</span><div class="category-list" id="category-list"><span class="muted">جارٍ التحميل…</span></div></div>
         </article>
       </div>
       <div class="community-leaderboards">
-        <article class="panel mini-board"><div class="mini-board-heading"><span class="panel-icon pink-icon">♡</span><div><h3>أكبر الداعمين</h3><p>اشتراكات المجتمع</p></div></div><div class="mini-board-list" id="subs-list"><span class="muted">جارٍ التحميل…</span></div></article>
-        <article class="panel mini-board"><div class="mini-board-heading"><span class="panel-icon green-icon">✦</span><div><h3>متصدرو Kicks</h3><p>دعمكم يصنع الفرق</p></div></div><div class="mini-board-list" id="kicks-list"><span class="muted">جارٍ التحميل…</span></div></article>
-        <article class="panel mini-board"><div class="mini-board-heading"><span class="panel-icon pink-icon">✧</span><div><h3>Emotes</h3><p>لمسة من شات Lilith</p></div></div><div class="emote-list" id="emote-list"><span class="muted">جارٍ التحميل…</span></div></article>
+        <article class="panel mini-board" id="subs-board"><div class="mini-board-heading"><span class="panel-icon pink-icon">♡</span><div><h3>أكبر الداعمين</h3><p>اشتراكات المجتمع</p></div></div><div class="mini-board-list" id="subs-list"><span class="muted">جارٍ التحميل…</span></div></article>
+        <article class="panel mini-board" id="kicks-board"><div class="mini-board-heading"><span class="panel-icon green-icon">✦</span><div><h3>متصدرو Kicks</h3><p>دعمكم يصنع الفرق</p></div></div><div class="mini-board-list" id="kicks-list"><span class="muted">جارٍ التحميل…</span></div></article>
       </div>
     </section>
   </main>
