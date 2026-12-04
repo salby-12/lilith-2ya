@@ -6,6 +6,7 @@
   const numberFormat = new Intl.NumberFormat("ar");
   let leaderboard = config.fallbacks.botrix.slice();
   let chatMessages = [];
+  let manualChatImport = false;
 
   function byId(id) {
     return document.getElementById(id);
@@ -29,11 +30,18 @@
     return null;
   }
 
-  function asList(data) {
+  function asList(data, depth) {
+    const level = depth || 0;
+    if (level > 4) return [];
     if (Array.isArray(data)) return data;
     if (!data || typeof data !== "object") return [];
-    for (const key of ["data", "items", "results", "videos", "clips", "categories", "messages", "emotes", "leaderboard"]) {
+    if (typeof data.content === "string" && data.sender && typeof data.sender === "object") return [data];
+    for (const key of ["data", "items", "results", "videos", "clips", "categories", "messages", "leaderboard"]) {
       if (Array.isArray(data[key])) return data[key];
+      if (data[key] && typeof data[key] === "object") {
+        const nested = asList(data[key], level + 1);
+        if (nested.length) return nested;
+      }
     }
     return [];
   }
@@ -220,20 +228,65 @@
   }
 
   function normalizeChat(data) {
-    return asList(data).map(function (message) {
+    return asList(data).filter(function (message) {
+      return message && typeof message === "object";
+    }).map(function (message) {
       const user = message.sender || message.user || message.user_info || {};
+      const identity = user.identity || {};
+      const content = firstDefined(message.content, message.message, message.text, "");
       return {
-        name: firstDefined(user.username, user.slug, user.name, message.username, message.sender_username, "مشاهد"),
-        text: firstDefined(message.content, message.message, message.text, ""),
+        id: firstDefined(message.id, message.message_id, ""),
+        name: String(firstDefined(user.username, user.slug, user.name, message.username, message.sender_username, "مشاهد")),
+        color: safeChatColor(identity.color),
+        content: typeof content === "string" ? content : String(content),
         time: firstDefined(message.created_at, message.timestamp, message.time, "")
       };
-    }).filter(function (message) { return message.text; });
+    }).filter(function (message) { return message.content.trim(); });
+  }
+
+  function safeChatColor(value) {
+    if (typeof value !== "string") return "";
+    const color = value.trim();
+    return /^#[\da-f]{3,8}$/i.test(color) ||
+      /^rgba?\(\s*[\d.%\s,]+\)$/i.test(color) ||
+      /^hsla?\(\s*[\d.%\s,deg]+\)$/i.test(color) ? color : "";
+  }
+
+  function appendChatContent(container, content) {
+    const pattern = /\[emote:(\d+):([^\]]+)\]/g;
+    let lastIndex = 0;
+    let match;
+    while ((match = pattern.exec(content))) {
+      if (match.index > lastIndex) {
+        container.appendChild(document.createTextNode(content.slice(lastIndex, match.index)));
+      }
+      const wrapper = document.createElement("span");
+      wrapper.className = "chat-emote";
+      const image = document.createElement("img");
+      image.src = "https://files.kick.com/emotes/" + match[1] + "/fullsize";
+      image.alt = match[2];
+      image.loading = "lazy";
+      const fallback = document.createElement("span");
+      fallback.className = "chat-emote-fallback";
+      fallback.textContent = match[2];
+      fallback.hidden = true;
+      image.onerror = function () {
+        image.hidden = true;
+        fallback.hidden = false;
+      };
+      wrapper.append(image, fallback);
+      container.appendChild(wrapper);
+      lastIndex = pattern.lastIndex;
+    }
+    if (lastIndex < content.length) {
+      container.appendChild(document.createTextNode(content.slice(lastIndex)));
+    }
   }
 
   function renderChat() {
     const query = byId("chat-search").value.trim().toLowerCase();
     const messages = chatMessages.filter(function (message) {
-      return message.name.toLowerCase().includes(query) || message.text.toLowerCase().includes(query);
+      return message.name.toLowerCase().includes(query) || message.content.toLowerCase().includes(query);
     });
     const feed = byId("chat-feed");
     if (!messages.length) {
@@ -247,6 +300,7 @@
     messages.slice(-60).forEach(function (message) {
       const item = document.createElement("div");
       item.className = "chat-message";
+      if (message.id !== "") item.dataset.messageId = String(message.id);
       const avatar = document.createElement("span");
       avatar.className = "chat-avatar";
       avatar.textContent = message.name.slice(0, 1).toUpperCase();
@@ -257,6 +311,7 @@
       const name = document.createElement("span");
       name.className = "chat-username";
       name.textContent = message.name;
+      if (message.color) name.style.color = message.color;
       const time = document.createElement("span");
       time.className = "chat-time";
       const parsed = new Date(message.time);
@@ -264,7 +319,7 @@
       head.append(name, time);
       const text = document.createElement("p");
       text.className = "chat-text";
-      text.textContent = message.text;
+      appendChatContent(text, message.content);
       body.append(head, text);
       item.append(avatar, body);
       fragment.appendChild(item);
@@ -281,7 +336,11 @@
       const list = asList(payload.data).slice(0, 4);
       const container = byId(containerId);
       if (!list.length) {
-        container.innerHTML = "";
+        if (resource === "clips") {
+          container.closest(".content-panel").hidden = true;
+          updateContentGrid();
+          return;
+        }
         const empty = document.createElement("div");
         empty.className = "empty-state";
         empty.textContent = emptyMessage;
@@ -326,21 +385,34 @@
         card.append(thumb, info);
         fragment.appendChild(card);
       });
+      container.closest(".content-panel").hidden = false;
+      updateContentGrid();
       container.replaceChildren(fragment);
     }).catch(function () {
       const container = byId(containerId);
+      if (resource === "clips") {
+        container.closest(".content-panel").hidden = true;
+        updateContentGrid();
+        return;
+      }
       container.textContent = emptyMessage;
       container.classList.add("empty-state");
     });
+  }
+
+  function updateContentGrid() {
+    const grid = document.querySelector(".content-grid");
+    if (grid) grid.hidden = !Array.from(grid.children).some(function (child) { return !child.hidden; });
   }
 
   function renderLeaderboardList(resource, id) {
     fetchResource(resource).then(function (payload) {
       const list = asList(payload.data).slice(0, 5);
       const container = byId(id);
+      const board = container.closest(".mini-board");
       if (!list.length) {
-        container.textContent = "لا توجد بيانات متاحة حالياً.";
-        container.classList.add("muted");
+        board.hidden = true;
+        updateCommunityLeaderboards();
         return;
       }
       const fragment = document.createDocumentFragment();
@@ -356,10 +428,24 @@
         row.append(name, value);
         fragment.appendChild(row);
       });
+      board.hidden = false;
+      updateCommunityLeaderboards();
       container.replaceChildren(fragment);
     }).catch(function () {
-      byId(id).textContent = "البيانات غير متاحة حالياً.";
+      byId(id).closest(".mini-board").hidden = true;
+      updateCommunityLeaderboards();
     });
+  }
+
+  function updateCommunityLeaderboards() {
+    const section = document.querySelector(".community-leaderboards");
+    if (section) section.hidden = !Array.from(section.children).some(function (child) { return !child.hidden; });
+  }
+
+  function updateCompactPanel() {
+    const panel = byId("prediction-block").closest(".compact-panel");
+    const categories = byId("category-list").closest(".category-block");
+    panel.hidden = byId("prediction-block").hidden && categories.hidden;
   }
 
   function renderPrediction() {
@@ -367,8 +453,8 @@
       const prediction = payload.data && (payload.data.data || payload.data);
       const container = byId("prediction-content");
       if (!prediction || typeof prediction !== "object" || !prediction.title) {
-        container.textContent = "لا يوجد توقع نشط أو متاح حالياً.";
-        container.classList.add("empty-state");
+        byId("prediction-block").hidden = true;
+        updateCompactPanel();
         return;
       }
       const title = document.createElement("p");
@@ -400,9 +486,12 @@
       state.className = "prediction-state";
       state.textContent = firstDefined(prediction.status, prediction.state, "آخر توقع");
       fragment.appendChild(state);
+      byId("prediction-block").hidden = false;
+      updateCompactPanel();
       container.replaceChildren(fragment);
     }).catch(function () {
-      byId("prediction-content").textContent = "بيانات التوقع غير متاحة حالياً.";
+      byId("prediction-block").hidden = true;
+      updateCompactPanel();
     });
   }
 
@@ -411,8 +500,8 @@
       const categories = asList(payload.data).slice(0, 6);
       const container = byId("category-list");
       if (!categories.length) {
-        container.textContent = "لا توجد تصنيفات حديثة.";
-        container.classList.add("muted");
+        container.closest(".category-block").hidden = true;
+        updateCompactPanel();
         return;
       }
       const fragment = document.createDocumentFragment();
@@ -422,39 +511,13 @@
         chip.textContent = itemTitle(category);
         fragment.appendChild(chip);
       });
+      container.closest(".category-block").hidden = false;
+      updateCompactPanel();
       container.replaceChildren(fragment);
-    }).catch(function () { byId("category-list").textContent = "التصنيفات غير متاحة حالياً."; });
-  }
-
-  function renderEmotes() {
-    fetchResource("emotes").then(function (payload) {
-      const emotes = asList(payload.data).slice(0, 12);
-      const container = byId("emote-list");
-      if (!emotes.length) {
-        container.textContent = "لا تتوفر بيانات Emotes حالياً.";
-        container.classList.add("muted");
-        return;
-      }
-      const fragment = document.createDocumentFragment();
-      emotes.forEach(function (emote) {
-        const holder = document.createElement("span");
-        holder.className = "emote-item";
-        const imageUrl = firstDefined(emote.image_url, emote.url, emote.src, emote.image && emote.image.url);
-        if (typeof imageUrl === "string" && imageUrl.startsWith("https://")) {
-          const image = document.createElement("img");
-          image.src = imageUrl;
-          image.alt = firstDefined(emote.name, emote.code, "Emote");
-          image.loading = "lazy";
-          holder.title = image.alt;
-          holder.appendChild(image);
-        } else {
-          holder.textContent = firstDefined(emote.name, emote.code, "✦");
-          holder.title = holder.textContent;
-        }
-        fragment.appendChild(holder);
-      });
-      container.replaceChildren(fragment);
-    }).catch(function () { byId("emote-list").textContent = "بيانات Emotes غير متاحة حالياً."; });
+    }).catch(function () {
+      byId("category-list").closest(".category-block").hidden = true;
+      updateCompactPanel();
+    });
   }
 
   async function loadLeaderboard() {
@@ -494,13 +557,33 @@
   async function loadChat() {
     try {
       const payload = await fetchResource("chat");
-      chatMessages = normalizeChat(payload.data);
-      renderChat();
+      if (!manualChatImport) {
+        chatMessages = normalizeChat(payload.data);
+        renderChat();
+      }
       const now = new Date();
       setText("chat-updated", "آخر تحديث " + now.toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" }) + " · كل 30 ثانية");
     } catch (error) {
-      chatMessages = [];
+      if (!manualChatImport && !chatMessages.length) renderChat();
+    }
+  }
+
+  function importChatJson() {
+    const status = byId("chat-import-status");
+    try {
+      const imported = normalizeChat(JSON.parse(byId("chat-json-input").value));
+      if (!imported.length) {
+        status.textContent = "لم نعثر على رسائل بصيغة Kick في JSON.";
+        return;
+      }
+      chatMessages = imported;
+      manualChatImport = true;
+      byId("chat-search").value = "";
       renderChat();
+      setText("chat-updated", "رسائل مستوردة يدوياً · " + formatNumber(imported.length) + " رسالة");
+      status.textContent = "تم عرض " + formatNumber(imported.length) + " رسالة.";
+    } catch (error) {
+      status.textContent = "تعذر تحليل JSON. تأكد من لصق استجابة صحيحة.";
     }
   }
 
@@ -510,6 +593,7 @@
   byId("leaderboard-search").addEventListener("input", renderLeaderboard);
   byId("leaderboard-sort").addEventListener("change", renderLeaderboard);
   byId("chat-search").addEventListener("input", renderChat);
+  byId("chat-import-button").addEventListener("click", importChatJson);
   loadLeaderboard();
   loadChannel();
   loadDiscord();
@@ -518,7 +602,6 @@
   renderMedia("clips", "clips-list", "لا توجد لقطات متاحة حالياً.");
   renderPrediction();
   renderCategories();
-  renderEmotes();
   renderLeaderboardList("subscriptions", "subs-list");
   renderLeaderboardList("kicks", "kicks-list");
   window.setInterval(loadChat, 30000);
