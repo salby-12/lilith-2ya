@@ -1,9 +1,5 @@
 const CHANNEL_ID = "63886995";
 const BASE = "https://web.kick.com/api/v1";
-const ALLOWED_ORIGINS = new Set([
-  "https://salby-12.github.io",
-  "https://lilith-2ya.netlify.app"
-]);
 const RESOURCES = {
   botrix: "https://botrix.live/api/public/leaderboard?platform=kick&user=lilith_2ya",
   channel: "https://kick.com/api/v2/channels/lilith_2ya/info",
@@ -18,16 +14,13 @@ const RESOURCES = {
 };
 const NO_CACHE = new Set(["chat", "channel"]);
 
-function corsHeaders(event) {
-  const headers = event.headers || {};
-  const origin = headers.origin || headers.Origin;
-  const result = { Vary: "Origin" };
-  if (ALLOWED_ORIGINS.has(origin)) {
-    result["Access-Control-Allow-Origin"] = origin;
-    result["Access-Control-Allow-Methods"] = "GET, OPTIONS";
-    result["Access-Control-Allow-Headers"] = "Content-Type";
-  }
-  return result;
+function corsHeaders() {
+  return {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "X-Content-Type-Options": "nosniff"
+  };
 }
 
 function respond(statusCode, body, resource, event) {
@@ -37,14 +30,17 @@ function respond(statusCode, body, resource, event) {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": NO_CACHE.has(resource) ? "no-store" : "public, max-age=30, stale-while-revalidate=60",
       "X-Content-Type-Options": "nosniff"
-    }, corsHeaders(event)),
+    }, corsHeaders()),
     body: JSON.stringify(body)
   };
 }
 
 export async function handler(event) {
   if (event.httpMethod === "OPTIONS") {
-    return { statusCode: 204, headers: corsHeaders(event), body: "" };
+    return { statusCode: 204, headers: corsHeaders(), body: "" };
+  }
+  if (event.httpMethod && event.httpMethod !== "GET") {
+    return respond(405, { ok: false, error: "Method not allowed" }, null, event);
   }
 
   const resource = event.queryStringParameters && event.queryStringParameters.resource;
