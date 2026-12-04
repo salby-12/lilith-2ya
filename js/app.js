@@ -200,22 +200,29 @@
       } else {
         card.setAttribute("aria-disabled", "true");
       }
-      const top = document.createElement("span");
-      top.className = "social-top";
-      const icon = document.createElement("span");
-      icon.className = "social-icon";
-      icon.textContent = social.icon;
-      const arrow = document.createElement("span");
-      arrow.className = "social-arrow";
-      arrow.textContent = social.url ? "↗" : "—";
-      top.append(icon, arrow);
+      const artwork = document.createElement("img");
+      artwork.className = "social-art";
+      artwork.src = social.image;
+      artwork.alt = social.imageAlt;
+      artwork.loading = "lazy";
+      artwork.decoding = "async";
       const name = document.createElement("span");
       name.className = "social-name";
       name.textContent = social.name;
       const label = document.createElement("span");
       label.className = "social-handle";
       label.textContent = social.label;
-      card.append(top, name, label);
+      const info = document.createElement("span");
+      info.className = "social-info";
+      const arrow = document.createElement("span");
+      arrow.className = "social-arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "↗";
+      const copy = document.createElement("span");
+      copy.className = "social-copy";
+      copy.append(name, label);
+      info.append(copy, arrow);
+      card.append(artwork, info);
       fragment.appendChild(card);
     });
     container.replaceChildren(fragment);
@@ -228,21 +235,35 @@
     const name = firstDefined(profile && profile.name, guild && guild.name, fallback.name);
     const members = firstDefined(data && data.approximate_member_count, profile && profile.member_count, fallback.members);
     const online = firstDefined(data && data.approximate_presence_count, profile && profile.online_count, fallback.online);
-    const games = Array.isArray(profile && profile.games) && profile.games.length
-      ? profile.games.map(function (game) { return game.name; })
-      : fallback.games;
+    const profileGames = Array.isArray(profile && profile.games)
+      ? profile.games.map(function (game) { return typeof game === "string" ? game : game && game.name; })
+        .filter(function (game) { return typeof game === "string" && game; })
+      : [];
+    const games = profileGames.length ? profileGames : fallback.games;
     setText("discord-name", name);
     const meta = byId("discord-meta");
     const membersLabel = document.createElement("span");
+    membersLabel.className = "discord-stat discord-members-stat";
     const membersValue = document.createElement("strong");
     membersValue.textContent = formatNumber(members);
     membersLabel.append(membersValue, document.createTextNode(" عضو"));
     const onlineLabel = document.createElement("span");
+    onlineLabel.className = "discord-stat discord-online-stat";
     const onlineValue = document.createElement("strong");
     onlineValue.textContent = formatNumber(online);
+    const onlineDot = document.createElement("span");
+    onlineDot.className = "discord-live-dot";
+    onlineDot.setAttribute("aria-hidden", "true");
+    onlineLabel.append(onlineDot);
     onlineLabel.append(onlineValue, document.createTextNode(" متصل"));
     const gamesLabel = document.createElement("span");
-    gamesLabel.textContent = games.slice(0, 3).join(" · ");
+    gamesLabel.className = "discord-games";
+    games.slice(0, 3).forEach(function (game) {
+      const gameLabel = document.createElement("span");
+      gameLabel.className = "discord-game";
+      gameLabel.textContent = game;
+      gamesLabel.appendChild(gameLabel);
+    });
     meta.replaceChildren(membersLabel, onlineLabel, gamesLabel);
   }
 
