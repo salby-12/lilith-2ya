@@ -6,12 +6,9 @@ window.LILITH_CONFIG = {
     description: "مجتمعنا، لحظاتنا، وبثوثنا — مكانك بيننا 💗"
   },
   socials: [
-    { name: "Kick", label: "@Lilith_2ya", url: "https://kick.com/lilith_2ya", icon: "K", style: "kick" },
-    { name: "Discord", label: "انضم إلى العائلة", url: "https://discord.gg/a4mNMBC2PA", icon: "D", style: "discord" },
-    { name: "Instagram", label: "@lilith_2ya", url: "https://www.instagram.com/lilith_2ya/", icon: "◎", style: "instagram" },
-    { name: "YouTube", label: "غير متوفر حالياً", url: null, icon: "▶", style: "youtube" },
-    { name: "Facebook", label: "غير متوفر حالياً", url: null, icon: "f", style: "facebook" },
-    { name: "TikTok", label: "غير متوفر حالياً", url: null, icon: "♪", style: "tiktok" }
+    { name: "Kick", label: "@Lilith_2ya", url: "https://kick.com/lilith_2ya", image: "./assets/kick-official.png", imageAlt: "Lilith_2ya على منصة Kick", icon: "K", style: "kick" },
+    { name: "Discord", label: "انضم إلى العائلة", url: "https://discord.gg/a4mNMBC2PA", image: "./assets/discord-server.jpg", imageAlt: "سيرفر Lilith_2ya الرسمي على Discord", icon: "D", style: "discord" },
+    { name: "Instagram", label: "@lilith_2ya", url: "https://www.instagram.com/lilith_2ya/", image: "./assets/instagram-official.jpg", imageAlt: "حساب Lilith_2ya الرسمي على Instagram", icon: "◎", style: "instagram" }
   ],
   fallbacks: {
     botrix: [
@@ -39,8 +36,8 @@ window.LILITH_CONFIG = {
     discord: {
       name: "Lilith_2ya",
       members: 447,
-      online: 69,
-      games: ["Among Us", "VALORANT", "ARC Raiders", "Grand Theft Auto V Legacy"]
+      online: 19,
+      games: ["Among Us", "VALORANT", "ARC Raiders"]
     }
   }
 };
