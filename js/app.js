@@ -6,6 +6,7 @@
   const numberFormat = new Intl.NumberFormat("ar");
   let leaderboard = config.fallbacks.botrix.slice();
   let chatMessages = [];
+  let firebaseLeaderboardLoaded = false;
 
   function initializeRealtimeDatabase() {
     if (!window.validateFirebaseConfig(firebaseConfig)) {
@@ -102,8 +103,19 @@
     console.warn("Realtime Database " + resource + " request failed" + code + "; keeping fallback data.", error);
   }
 
-  function unavailableResource(resource) {
-    return Promise.reject(new Error("Dynamic " + resource + " data is unavailable on static hosting."));
+  async function fetchResource(resource) {
+    if (!config.channelDataEndpoint) throw new Error("Channel data endpoint is not configured.");
+    const url = new URL(config.channelDataEndpoint);
+    url.searchParams.set("resource", resource);
+    const response = await fetch(url.toString(), {
+      headers: { Accept: "application/json" },
+      cache: resource === "chat" || resource === "channel" ? "no-store" : "default"
+    });
+    const payload = await response.json();
+    if (!response.ok || !payload.ok) {
+      throw new Error(payload.error || "Failed to load " + resource + ".");
+    }
+    return payload;
   }
 
   function renderSocials() {
@@ -152,8 +164,8 @@
     const guild = data && data.guild;
     const fallback = config.fallbacks.discord;
     const name = firstDefined(profile && profile.name, guild && guild.name, fallback.name);
-    const members = firstDefined(data && data.approximate_member_count, profile && profile.member_count, fallback.members);
-    const online = firstDefined(data && data.approximate_presence_count, profile && profile.online_count, fallback.online);
+    const members = fallback.members;
+    const online = fallback.online;
     const profileGames = Array.isArray(profile && profile.games)
       ? profile.games.map(function (game) { return typeof game === "string" ? game : game && game.name; })
         .filter(function (game) { return typeof game === "string" && game; })
@@ -188,30 +200,10 @@
 
   function renderCommunityStats(data) {
     const discord = data.discord || data.discordStats || {};
-    const memberCount = firstDefined(
-      discord.members,
-      discord.memberCount,
-      discord.member_count,
-      discord.approximate_member_count,
-      data.discordMembers,
-      data.memberCount,
-      data.members
-    );
-    const onlineCount = firstDefined(
-      discord.online,
-      discord.onlineCount,
-      discord.online_count,
-      discord.approximate_presence_count,
-      data.discordOnline,
-      data.onlineCount,
-      data.online
-    );
     const games = Array.isArray(discord.games) ? discord.games : config.fallbacks.discord.games;
     renderDiscord({
       name: firstDefined(discord.name, data.discordName, config.fallbacks.discord.name),
-      approximate_member_count: memberCount,
-      approximate_presence_count: onlineCount,
-      profile: { member_count: memberCount, online_count: onlineCount, games: games }
+      profile: { games: games }
     });
 
     const channel = data.kick || data.channel || {};
@@ -471,7 +463,7 @@
   }
 
   function renderMedia(resource, containerId, emptyMessage) {
-    unavailableResource(resource).then(function (payload) {
+    fetchResource(resource).then(function (payload) {
       const list = asList(payload.data).slice(0, 4);
       const container = byId(containerId);
       if (!list.length) {
@@ -545,7 +537,7 @@
   }
 
   function renderLeaderboardList(resource, id) {
-    unavailableResource(resource).then(function (payload) {
+    fetchResource(resource).then(function (payload) {
       const list = asList(payload.data).slice(0, 5);
       const container = byId(id);
       const board = container.closest(".mini-board");
@@ -588,7 +580,7 @@
   }
 
   function renderPrediction() {
-    unavailableResource("prediction").then(function (payload) {
+    fetchResource("prediction").then(function (payload) {
       const prediction = payload.data && (payload.data.data || payload.data);
       const container = byId("prediction-content");
       if (!prediction || typeof prediction !== "object" || !prediction.title) {
@@ -635,7 +627,7 @@
   }
 
   function renderCategories() {
-    unavailableResource("categories").then(function (payload) {
+    fetchResource("categories").then(function (payload) {
       const categories = asList(payload.data).slice(0, 6);
       const container = byId("category-list");
       if (!categories.length) {
@@ -708,6 +700,300 @@
     status.dataset.state = state || "info";
   }
 
+  function showAuthNotice(message, state) {
+    const notice = byId("auth-notice");
+    notice.textContent = message;
+    notice.dataset.state = state || "info";
+    notice.hidden = false;
+  }
+
+  function cleanCallbackUrl() {
+    window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+  }
+
+  function publicReturnUrl() {
+    return new URL(window.location.pathname, window.location.origin).toString();
+  }
+
+  function setKickAccount(profile) {
+    const safeProfile = {
+      username: profile.username,
+      profile_picture: typeof profile.profile_picture === "string" && profile.profile_picture.startsWith("https://")
+        ? profile.profile_picture
+        : ""
+    };
+    try {
+      window.sessionStorage.setItem("lilith_kick_profile", JSON.stringify(safeProfile));
+    } catch (error) {
+      console.warn("Could not keep the Kick profile for this tab.");
+    }
+    byId("kick-login").hidden = true;
+    byId("kick-user-summary").hidden = false;
+    setText("kick-user-name", safeProfile.username);
+    const avatar = byId("kick-user-avatar");
+    avatar.onerror = function () {
+      avatar.onerror = null;
+      avatar.src = "./logo.jpg";
+    };
+    avatar.src = safeProfile.profile_picture || "./logo.jpg";
+    byId("member-username").value = safeProfile.username;
+  }
+
+  function clearKickAccount() {
+    try {
+      window.sessionStorage.removeItem("lilith_kick_profile");
+    } catch (error) {
+      console.warn("Could not clear the tab's Kick profile.");
+    }
+    byId("kick-login").hidden = false;
+    byId("kick-user-summary").hidden = true;
+    byId("member-profile-result").hidden = true;
+    setText("kick-user-name", "");
+  }
+
+  function savedKickAccount() {
+    try {
+      const profile = JSON.parse(window.sessionStorage.getItem("lilith_kick_profile") || "null");
+      return profile && typeof profile.username === "string" &&
+        /^[a-zA-Z0-9_]{1,25}$/.test(profile.username)
+        ? profile
+        : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function randomBase64Url(length) {
+    const bytes = new Uint8Array(length);
+    window.crypto.getRandomValues(bytes);
+    let binary = "";
+    bytes.forEach(function (byte) { binary += String.fromCharCode(byte); });
+    return window.btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  async function beginPkceLogin() {
+    if (!window.crypto || !window.crypto.subtle) throw new Error("Secure browser crypto is unavailable.");
+    const redirect = new URL(config.redirectUri);
+    const localRedirect = ["localhost", "127.0.0.1"].includes(redirect.hostname);
+    if ((!localRedirect && redirect.protocol !== "https:") || redirect.origin !== window.location.origin) {
+      throw new Error("The Kick redirect URI must use this site's origin.");
+    }
+    const state = randomBase64Url(32);
+    const verifier = randomBase64Url(48);
+    const digest = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+    const challengeBytes = new Uint8Array(digest);
+    let binary = "";
+    challengeBytes.forEach(function (byte) { binary += String.fromCharCode(byte); });
+    const codeChallenge = window.btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    window.sessionStorage.setItem("lilith_kick_oauth_state", state);
+    window.sessionStorage.setItem("lilith_kick_oauth_verifier", verifier);
+    const authorize = new URL("https://id.kick.com/oauth/authorize");
+    authorize.searchParams.set("response_type", "code");
+    authorize.searchParams.set("client_id", config.kickClientId);
+    authorize.searchParams.set("redirect_uri", config.redirectUri);
+    authorize.searchParams.set("scope", "user:read");
+    authorize.searchParams.set("state", state);
+    authorize.searchParams.set("code_challenge", codeChallenge);
+    authorize.searchParams.set("code_challenge_method", "S256");
+    window.location.assign(authorize.toString());
+  }
+
+  async function fetchKickProfile(accessToken) {
+    const response = await fetch("https://api.kick.com/public/v1/users", {
+      headers: { Accept: "application/json", Authorization: "Bearer " + accessToken },
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error("Kick profile lookup failed.");
+    const payload = await response.json();
+    const user = Array.isArray(payload.data) ? payload.data[0] : payload.data;
+    const username = user && (user.username || user.name);
+    if (!user || typeof username !== "string" || !/^[a-zA-Z0-9_]{1,25}$/.test(username.trim())) {
+      throw new Error("Kick returned an invalid profile.");
+    }
+    return {
+      user_id: user.user_id || user.id || null,
+      username: username.trim(),
+      profile_picture: typeof user.profile_picture === "string" && user.profile_picture.startsWith("https://")
+        ? user.profile_picture
+        : ""
+    };
+  }
+
+  async function syncKickProfile(accessToken) {
+    if (!config.oauthEndpoint) return { status: "unavailable" };
+    try {
+      const endpoint = new URL(config.oauthEndpoint);
+      if (endpoint.protocol !== "https:") throw new Error("The OAuth endpoint must use HTTPS.");
+      endpoint.searchParams.set("action", "sync");
+      const response = await fetch(endpoint.toString(), {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + accessToken
+        },
+        body: "{}",
+        cache: "no-store"
+      });
+      if (!response.ok) return { status: "unavailable" };
+      const payload = await response.json();
+      return payload && payload.ok
+        ? { status: payload.sync || "unavailable", botrix: payload.botrix }
+        : { status: "unavailable" };
+    } catch (error) {
+      console.warn("Verified member sync endpoint is unavailable.");
+      return { status: "unavailable" };
+    }
+  }
+
+  function showSyncStatus(status, username) {
+    if (status === "saved") {
+      showAuthNotice("تم تسجيل الدخول باسم " + username + " ومزامنة ملفك بنجاح.", "success");
+    } else if (status === "not_found") {
+      showAuthNotice("تم تسجيل الدخول باسم " + username + "، لكن الاسم غير موجود في قائمة BotRix العامة.", "info");
+    } else if (status === "not_configured") {
+      showAuthNotice("تم تسجيل الدخول، لكن مزامنة Firebase تحتاج إعداد اعتماد الخادم.", "info");
+    } else {
+      showAuthNotice("تم تسجيل الدخول باسم " + username + "؛ المزامنة غير متاحة حالياً.", "info");
+    }
+  }
+
+  async function processKickCallback() {
+    const url = new URL(window.location.href);
+    const auth = url.searchParams.get("auth");
+    if (auth === "success") {
+      const username = url.searchParams.get("username") || "";
+      if (/^[a-zA-Z0-9_]{1,25}$/.test(username)) {
+        const profile = { username: username, profile_picture: "" };
+        setKickAccount(profile);
+        showSyncStatus(url.searchParams.get("sync"), username);
+        cleanCallbackUrl();
+        await lookupMember({ preventDefault: function () {} });
+      } else {
+        showAuthNotice("تعذر استعادة ملف Kick بعد تسجيل الدخول.", "error");
+        cleanCallbackUrl();
+      }
+      return;
+    }
+    if (auth === "logout") {
+      clearKickAccount();
+      showAuthNotice("تم تسجيل الخروج من Kick.", "success");
+      cleanCallbackUrl();
+      return;
+    }
+    if (auth) {
+      const reason = url.searchParams.get("reason");
+      const messages = {
+        config: "تسجيل الدخول غير مهيأ حالياً.",
+        state: "تعذر التحقق من طلب تسجيل الدخول. حاول مرة أخرى.",
+        code: "لم يكتمل رد Kick. حاول تسجيل الدخول مرة أخرى.",
+        token: "تعذر إكمال المصادقة مع Kick.",
+        profile: "تمت المصادقة، لكن تعذر قراءة ملف Kick الشخصي.",
+        kick: "تعذر إكمال تسجيل الدخول مع Kick."
+      };
+      showAuthNotice(
+        auth === "cancelled" ? "تم إلغاء تسجيل الدخول." : messages[reason] || "تعذر إكمال تسجيل الدخول.",
+        auth === "cancelled" ? "info" : "error"
+      );
+      cleanCallbackUrl();
+      return;
+    }
+
+    const oauthError = url.searchParams.get("error");
+    const code = url.searchParams.get("code");
+    if (oauthError) {
+      showAuthNotice(oauthError === "access_denied" ? "تم إلغاء تسجيل الدخول." : "تعذر إكمال تسجيل الدخول.", "error");
+      cleanCallbackUrl();
+      return;
+    }
+    if (!code) {
+      const profile = savedKickAccount();
+      if (profile) setKickAccount(profile);
+      return;
+    }
+
+    const expectedState = window.sessionStorage.getItem("lilith_kick_oauth_state");
+    const verifier = window.sessionStorage.getItem("lilith_kick_oauth_verifier");
+    window.sessionStorage.removeItem("lilith_kick_oauth_state");
+    window.sessionStorage.removeItem("lilith_kick_oauth_verifier");
+    cleanCallbackUrl();
+    if (!expectedState || expectedState !== url.searchParams.get("state") || !verifier) {
+      showAuthNotice("تعذر التحقق من طلب تسجيل الدخول. حاول مرة أخرى.", "error");
+      return;
+    }
+
+    try {
+      const tokenResponse = await fetch("https://id.kick.com/oauth/token", {
+        method: "POST",
+        headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          grant_type: "authorization_code",
+          client_id: config.kickClientId,
+          redirect_uri: config.redirectUri,
+          code: code,
+          code_verifier: verifier
+        }).toString(),
+        cache: "no-store"
+      });
+      const tokenPayload = await tokenResponse.json();
+      if (!tokenResponse.ok || !tokenPayload.access_token) throw new Error("Kick token exchange failed.");
+      const profile = await fetchKickProfile(tokenPayload.access_token);
+      const sync = await syncKickProfile(tokenPayload.access_token);
+      setKickAccount(profile);
+      showSyncStatus(sync.status, profile.username);
+      await lookupMember({ preventDefault: function () {} });
+    } catch (error) {
+      console.error("Kick sign-in failed.");
+      showAuthNotice("تعذر إكمال تسجيل الدخول. تحقق من إعداد OAuth وحاول مرة أخرى.", "error");
+    }
+  }
+
+  async function beginKickLogin() {
+    if (config.kickClientId || config.redirectUri) {
+      if (!config.kickClientId || !config.redirectUri) {
+        showAuthNotice("أكمل إعداد معرّف Kick وعنوان العودة في js/config.js.", "error");
+        return;
+      }
+      try {
+        await beginPkceLogin();
+      } catch (error) {
+        showAuthNotice("تعذر بدء تسجيل الدخول الآمن في هذا المتصفح.", "error");
+      }
+      return;
+    }
+
+    if (!config.oauthEndpoint) {
+      showAuthNotice("تسجيل الدخول عبر Kick غير مهيأ حالياً.", "info");
+      return;
+    }
+    try {
+      const endpoint = new URL(config.oauthEndpoint);
+      if (endpoint.protocol !== "https:") throw new Error("OAuth endpoint must use HTTPS.");
+      endpoint.searchParams.set("action", "login");
+      endpoint.searchParams.set("returnTo", publicReturnUrl());
+      window.location.assign(endpoint.toString());
+    } catch (error) {
+      showAuthNotice("تعذر بدء تسجيل الدخول. تحقق من إعداد نقطة OAuth.", "error");
+    }
+  }
+
+  function logoutKickAccount() {
+    clearKickAccount();
+    if (!config.oauthEndpoint) {
+      showAuthNotice("تم تسجيل الخروج من هذا المتصفح.", "success");
+      return;
+    }
+    try {
+      const endpoint = new URL(config.oauthEndpoint);
+      if (endpoint.protocol !== "https:") throw new Error("OAuth endpoint must use HTTPS.");
+      endpoint.searchParams.set("action", "logout");
+      endpoint.searchParams.set("returnTo", publicReturnUrl());
+      window.location.assign(endpoint.toString());
+    } catch (error) {
+      showAuthNotice("تم تسجيل الخروج من هذا المتصفح.", "success");
+    }
+  }
+
   async function fetchBotrixLeaderboard() {
     if (!config.botrixEndpoint) throw new Error("BotRix lookup endpoint is disabled.");
     const response = await fetch(config.botrixEndpoint, {
@@ -742,13 +1028,12 @@
     result.hidden = true;
     setMemberStatus("جارٍ البحث في قائمة BotRix العامة…");
     let memberReference = null;
-    let savedSnapshot = null;
     let saved = null;
     if (database) {
       try {
         memberReference = ref("members/" + key);
-        savedSnapshot = await get(memberReference);
-        saved = savedSnapshot.val();
+        const snapshot = await get(memberReference);
+        saved = snapshot.val();
       } catch (error) {
         databaseError("members/" + key, error);
       }
@@ -796,46 +1081,55 @@
   }
 
   async function loadLeaderboard() {
-    if (!database) {
-      setText("leaderboard-source", "نسخة محفوظة من info.txt");
-      return;
+    if (database) {
+      let reference;
+      try {
+        reference = ref("leaderboard");
+        const snapshot = await get(reference);
+        const entries = leaderboardEntries(snapshot.val());
+        if (entries.length) {
+          firebaseLeaderboardLoaded = true;
+          leaderboard = entries;
+          setText("leaderboard-source", "مباشر من Firebase");
+          renderLeaderboard();
+        }
+      } catch (error) {
+        databaseError("leaderboard", error);
+      }
+      if (reference) {
+        try {
+          onValue(reference, function (snapshot) {
+            const entries = leaderboardEntries(snapshot.val());
+            if (!entries.length) return;
+            firebaseLeaderboardLoaded = true;
+            leaderboard = entries;
+            setText("leaderboard-source", "مباشر من Firebase");
+            renderLeaderboard();
+          }, function (error) {
+            databaseError("leaderboard", error);
+          });
+        } catch (error) {
+          databaseError("leaderboard", error);
+        }
+      }
     }
-    let reference;
+
     try {
-      reference = ref("leaderboard");
-    } catch (error) {
-      databaseError("leaderboard", error);
-      return;
-    }
-    try {
-      const snapshot = await get(reference);
-      const entries = leaderboardEntries(snapshot.val());
-      if (entries.length) {
+      const payload = await fetchResource("botrix");
+      const entries = leaderboardEntries(payload.data);
+      if (entries.length && !firebaseLeaderboardLoaded) {
         leaderboard = entries;
-        setText("leaderboard-source", "مباشر من Firebase");
+        setText("leaderboard-source", "مباشر من BotRix");
         renderLeaderboard();
       }
     } catch (error) {
-      databaseError("leaderboard", error);
-    }
-    try {
-      onValue(reference, function (snapshot) {
-        const entries = leaderboardEntries(snapshot.val());
-        if (!entries.length) return;
-        leaderboard = entries;
-        setText("leaderboard-source", "مباشر من Firebase");
-        renderLeaderboard();
-      }, function (error) {
-        databaseError("leaderboard", error);
-      });
-    } catch (error) {
-      databaseError("leaderboard", error);
+      if (!firebaseLeaderboardLoaded) setText("leaderboard-source", "نسخة محفوظة من info.txt");
     }
   }
 
   async function loadChannel() {
     try {
-      const payload = await unavailableResource("channel");
+      const payload = await fetchResource("channel");
       renderChannel(payload.data);
     } catch (error) {
       const status = byId("live-status");
@@ -848,7 +1142,7 @@
 
   async function loadDiscord() {
     try {
-      const payload = await unavailableResource("discord");
+      const payload = await fetchResource("discord");
       renderDiscord(payload.data);
     } catch (error) {
       renderDiscord(config.fallbacks.discord);
@@ -857,7 +1151,7 @@
 
   async function loadChat() {
     try {
-      const payload = await unavailableResource("chat");
+      const payload = await fetchResource("chat");
       chatMessages = normalizeChat(payload.data);
       renderChat();
       const now = new Date();
@@ -874,6 +1168,8 @@
   byId("leaderboard-sort").addEventListener("change", renderLeaderboard);
   byId("chat-search").addEventListener("input", renderChat);
   byId("member-lookup-form").addEventListener("submit", lookupMember);
+  byId("kick-login").addEventListener("click", beginKickLogin);
+  byId("kick-logout").addEventListener("click", logoutKickAccount);
   subscribeCommunityStats();
   loadLeaderboard();
   loadChannel();
@@ -885,4 +1181,7 @@
   renderCategories();
   renderLeaderboardList("subscriptions", "subs-list");
   renderLeaderboardList("kicks", "kicks-list");
+  window.setInterval(loadChat, 30000);
+  window.setInterval(loadChannel, 120000);
+  processKickCallback();
 }());

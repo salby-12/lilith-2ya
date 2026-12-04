@@ -17,7 +17,10 @@ window.validateFirebaseConfig = function (config) {
 };
 
 window.LILITH_CONFIG = {
-  oauthEndpoint: "",
+  kickClientId: "",
+  redirectUri: "",
+  oauthEndpoint: "https://lilith-2ya.netlify.app/.netlify/functions/kick-auth",
+  channelDataEndpoint: "https://lilith-2ya.netlify.app/.netlify/functions/channel-data",
   botrixEndpoint: "https://lilith-2ya.netlify.app/.netlify/functions/channel-data?resource=botrix",
   channel: {
     name: "Lilith_2ya",
