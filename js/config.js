@@ -17,16 +17,19 @@ window.validateFirebaseConfig = function (config) {
 };
 
 window.LILITH_CONFIG = {
-  kickClientId: "",
-  redirectUri: "",
-  oauthEndpoint: "https://lilith-2ya.netlify.app/.netlify/functions/kick-auth",
   channelDataEndpoint: "https://lilith-2ya.netlify.app/.netlify/functions/channel-data",
-  botrixEndpoint: "https://lilith-2ya.netlify.app/.netlify/functions/channel-data?resource=botrix",
+  publicDataEndpoints: {
+    channel: "https://kick.com/api/v2/channels/lilith_2ya/info",
+    discord: "https://discord.com/api/v9/invites/a4mNMBC2PA?with_counts=true&with_expiration=true&with_permissions=true&with_games=true"
+  },
   channel: {
     name: "Lilith_2ya",
     kickUrl: "https://kick.com/lilith_2ya",
     channelId: "63886995",
-    description: "مجتمعنا، لحظاتنا، وبثوثنا — مكانك بيننا 💗"
+    description: "مجتمعنا، لحظاتنا، وبثوثنا — مكانك بيننا 💗",
+    followersFallback: 3226,
+    viewersFallback: 145,
+    bannerImage: "https://files.kick.com/images/channel/63886995/banner_image/conversion/9bd49207-1b43-4e84-84cf-0afa6d609f24-fullsize.jpg"
   },
   socials: [
     { name: "Kick", label: "@Lilith_2ya", url: "https://kick.com/lilith_2ya", image: "./assets/kick-official.png", imageAlt: "Lilith_2ya على منصة Kick", icon: "K", style: "kick" },
