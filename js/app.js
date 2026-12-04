@@ -267,12 +267,25 @@
     image.src = candidates[0];
   }
 
+  function setPlayerStatus(state) {
+    const labels = {
+      live: "Live now",
+      offline: "Offline",
+      unavailable: "Status unavailable"
+    };
+    const status = byId("player-live-status");
+    if (!status) return;
+    status.dataset.state = state;
+    setText("player-live-text", labels[state] || labels.unavailable);
+  }
+
   function renderChannel(data) {
     const channel = data && (data.data || data);
     if (!channel || typeof channel !== "object") return;
     setBannerImage(channel);
     const livestream = firstDefined(channel.livestream, channel.stream);
     const isLive = Boolean(livestream && (livestream.is_live !== false));
+    setPlayerStatus(isLive ? "live" : "offline");
     const status = byId("live-status");
     status.classList.toggle("is-live", isLive);
     status.classList.toggle("is-offline", !isLive);
@@ -658,8 +671,10 @@
       renderChannel(payload.data);
     } catch (error) {
       const status = byId("live-status");
+      status.classList.remove("is-live");
       status.classList.add("is-offline");
       setText("live-status-text", "تعذر تحديث حالة القناة");
+      setPlayerStatus("unavailable");
     }
   }
 
