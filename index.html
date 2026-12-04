@@ -8,6 +8,8 @@
   <title>Lilith_2ya — بيت المجتمع</title>
   <link rel="preconnect" href="https://kick.com">
   <link rel="stylesheet" href="./css/style.css">
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js" defer></script>
   <script src="./js/config.js" defer></script>
   <script src="./js/app.js" defer></script>
 </head>
@@ -30,19 +32,8 @@
       <a class="header-cta" href="https://kick.com/lilith_2ya" target="_blank" rel="noopener noreferrer">
         <span class="kick-dot"></span> تابع على Kick <span aria-hidden="true">↗</span>
       </a>
-      <div class="account-area" id="account-area">
-        <a class="kick-sign-in" id="kick-login" href="/.netlify/functions/kick-auth?action=login">
-          <span class="kick-sign-icon" aria-hidden="true">K</span><span>Sign in with Kick</span>
-        </a>
-        <div class="kick-user-summary" id="kick-user-summary" hidden>
-          <img class="kick-user-avatar" id="kick-user-avatar" src="./logo.jpg" alt="">
-          <span class="kick-user-name" id="kick-user-name"></span>
-          <button class="kick-logout" id="kick-logout" type="button">Logout</button>
-        </div>
-      </div>
     </div>
   </header>
-  <div class="auth-notice shell" id="auth-notice" role="status" aria-live="polite" hidden></div>
 
   <main id="home">
     <section class="hero shell" aria-labelledby="hero-title">
@@ -93,30 +84,6 @@
       </div>
     </section>
 
-    <section class="member-area shell" id="member-area" aria-labelledby="member-balance-title" hidden>
-      <article class="member-balance-card">
-        <div class="member-card-intro">
-          <span class="member-card-kicker"><span class="member-live-dot"></span> حساب Kick متصل</span>
-          <h2 id="member-balance-title">Member Balance</h2>
-          <p>رصيد نقاطك ومعلوماتك من لوحة BotRix العامة.</p>
-        </div>
-        <div class="member-balance-content">
-          <div class="member-balance-status" id="member-balance-status" role="status"></div>
-          <div class="member-balance-main" id="member-balance-main" hidden>
-            <div class="balance-primary"><span>Balance</span><strong id="member-points">—</strong><small>BotRix points</small></div>
-            <div class="balance-details">
-              <div><span>Level</span><strong id="member-level">—</strong></div>
-              <div><span>XP</span><strong id="member-xp">—</strong></div>
-              <div><span>Rank</span><strong id="member-rank">—</strong></div>
-            </div>
-          </div>
-          <a class="botrix-profile-link" id="botrix-profile-link" href="https://botrix.live/k/lilith_2ya/leaderboard" target="_blank" rel="noopener noreferrer" hidden>
-            Check your full BotRix balance <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </article>
-    </section>
-
     <section class="community-section shell" id="community">
       <div class="section-heading">
         <div><span class="section-kicker">خليك قريب</span><h2>مجتمعنا <span>على منصاتك</span></h2></div>
@@ -127,6 +94,25 @@
         <div class="discord-icon" aria-hidden="true">D</div>
         <div class="discord-copy"><div class="discord-title-row"><h3 id="discord-name">Lilith_2ya</h3><span class="community-pill">مجتمعنا</span></div><p>ادخل للسيرفر، تعرّف على العائلة وشاركنا اللعب.</p><div class="discord-meta" id="discord-meta" aria-label="إحصائيات مجتمع Discord"><span class="discord-stat discord-members-stat"><strong>447</strong> عضو</span><span class="discord-stat discord-online-stat"><span class="discord-live-dot" aria-hidden="true"></span><strong>19</strong> متصل</span><span class="discord-games"><span class="discord-game">Among Us</span><span class="discord-game">VALORANT</span><span class="discord-game">ARC Raiders</span></span></div></div>
         <a class="button button-discord" href="https://discord.gg/a4mNMBC2PA" target="_blank" rel="noopener noreferrer">انضم إلى Discord <span aria-hidden="true">↗</span></a>
+      </article>
+    </section>
+
+    <section class="member-lookup-section shell" id="member-profile" aria-labelledby="member-profile-title">
+      <div class="section-heading">
+        <div><span class="section-kicker">ملف العضو</span><h2 id="member-profile-title">تحقق من <span>رصيد BotRix</span></h2></div>
+        <p>ابحث باسم Kick واحفظ بيانات القائمة العامة</p>
+      </div>
+      <article class="panel member-lookup-panel">
+        <form class="member-lookup-form" id="member-lookup-form">
+          <label class="member-username-field" for="member-username">
+            <span>اسم مستخدم Kick</span>
+            <input id="member-username" name="username" type="text" inputmode="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="25" pattern="[A-Za-z0-9_]{1,25}" required>
+          </label>
+          <button class="button button-kick" id="member-lookup-button" type="submit">ابحث عن الرصيد <span aria-hidden="true">↗</span></button>
+        </form>
+        <p class="member-lookup-note">يعرض هذا الفحص بيانات BotRix العامة فقط، ولا يثبت ملكية حساب Kick. حفظ الملفات متوقف حتى تفعيل تحقق آمن للهوية.</p>
+        <div class="member-lookup-status" id="member-lookup-status" role="status" aria-live="polite"></div>
+        <div class="member-profile-result" id="member-profile-result" hidden></div>
       </article>
     </section>
 
@@ -153,7 +139,7 @@
           </div>
           <label class="search-box chat-search"><span aria-hidden="true">⌕</span><input id="chat-search" type="search" placeholder="ابحث في الرسائل…" autocomplete="off"></label>
           <div class="chat-feed" id="chat-feed" aria-live="polite"><div class="empty-state">جارٍ جلب سجل الشات…</div></div>
-          <div class="chat-footer"><span id="chat-updated">التحديث كل 30 ثانية</span><a href="https://kick.com/lilith_2ya" target="_blank" rel="noopener noreferrer">افتح الشات المباشر <span aria-hidden="true">↗</span></a></div>
+          <div class="chat-footer"><span id="chat-updated">الشات المباشر عبر Kick</span><a href="https://kick.com/lilith_2ya" target="_blank" rel="noopener noreferrer">افتح الشات المباشر <span aria-hidden="true">↗</span></a></div>
         </article>
       </div>
     </section>

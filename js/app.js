@@ -2,13 +2,50 @@
   "use strict";
 
   const config = window.LILITH_CONFIG;
-  const API = "/.netlify/functions/channel-data";
-  const KICK_AUTH_API = "/.netlify/functions/kick-auth";
+  const firebaseConfig = window.LILITH_FIREBASE_CONFIG;
   const numberFormat = new Intl.NumberFormat("ar");
   let leaderboard = config.fallbacks.botrix.slice();
   let chatMessages = [];
-  let authFeedbackActive = false;
-  let authFeedbackResult = "";
+
+  function initializeRealtimeDatabase() {
+    if (!window.validateFirebaseConfig(firebaseConfig)) {
+      console.error("Firebase configuration is incomplete or invalid.");
+      return null;
+    }
+    if (!window.firebase || typeof window.firebase.database !== "function") {
+      console.error("Firebase Realtime Database SDK failed to load.");
+      return null;
+    }
+
+    try {
+      const app = window.firebase.apps.length
+        ? window.firebase.app()
+        : window.firebase.initializeApp(firebaseConfig);
+      return app.database();
+    } catch (error) {
+      console.error("Firebase Realtime Database initialization failed.", error);
+      return null;
+    }
+  }
+
+  window.LILITH_DATABASE = initializeRealtimeDatabase();
+  const database = window.LILITH_DATABASE;
+  const DATABASE_ROOT = "lilith_2ya/";
+  let activeMemberReference = null;
+  let activeMemberListener = null;
+
+  function ref(path) {
+    if (!database) throw new Error("Realtime Database is not initialized.");
+    return database.ref(DATABASE_ROOT + path);
+  }
+
+  function get(reference) {
+    return reference.get();
+  }
+
+  function onValue(reference, callback, onError) {
+    return reference.on("value", callback, onError);
+  }
 
   function byId(id) {
     return document.getElementById(id);
@@ -22,135 +59,6 @@
   function formatNumber(value) {
     const numeric = Number(value);
     return Number.isFinite(numeric) ? numberFormat.format(numeric) : "—";
-  }
-
-  function showAuthNotice(message, state) {
-    const notice = byId("auth-notice");
-    notice.textContent = message;
-    notice.dataset.state = state || "info";
-    notice.hidden = false;
-  }
-
-  function handleAuthFeedback() {
-    const query = new URLSearchParams(window.location.search);
-    const result = query.get("auth");
-    if (!result) return;
-    authFeedbackActive = true;
-    authFeedbackResult = result;
-    if (result === "success") {
-      showAuthNotice("تم تسجيل الدخول إلى Kick بنجاح.", "success");
-    } else if (result === "cancelled") {
-      showAuthNotice("تم إلغاء تسجيل الدخول. يمكنك المحاولة مرة أخرى متى شئت.", "info");
-    } else {
-      const messages = {
-        config: "تسجيل الدخول غير مهيأ حالياً. يرجى المحاولة لاحقاً.",
-        state: "تعذر التحقق من طلب تسجيل الدخول. حاول مرة أخرى.",
-        code: "لم يكتمل رد Kick. حاول تسجيل الدخول مرة أخرى.",
-        token: "تعذر إكمال المصادقة مع Kick.",
-        profile: "تمت المصادقة، لكن تعذر قراءة ملف Kick الشخصي.",
-        kick: "تعذر إكمال تسجيل الدخول مع Kick. حاول مرة أخرى."
-      };
-      showAuthNotice(messages[query.get("reason")] || messages.kick, "error");
-    }
-    window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
-  }
-
-  function memberNumber(value) {
-    return value === null || value === undefined ? "—" : formatNumber(value);
-  }
-
-  function renderKickAccount(payload) {
-    const user = payload.user;
-    const botrix = payload.botrix || {};
-    const login = byId("kick-login");
-    const summary = byId("kick-user-summary");
-    const avatar = byId("kick-user-avatar");
-    login.hidden = true;
-    summary.hidden = false;
-    setText("kick-user-name", user.username);
-    avatar.onerror = function () {
-      avatar.onerror = null;
-      avatar.src = "./logo.jpg";
-    };
-    avatar.src = typeof user.profile_picture === "string" && user.profile_picture.startsWith("https://")
-      ? user.profile_picture
-      : "./logo.jpg";
-    byId("member-area").hidden = false;
-    const balanceStatus = byId("member-balance-status");
-    const balanceMain = byId("member-balance-main");
-    const botrixLink = byId("botrix-profile-link");
-
-    if (botrix.available && botrix.found) {
-      balanceStatus.textContent = "تم العثور على حسابك في قائمة BotRix العامة.";
-      balanceStatus.dataset.state = "available";
-      balanceMain.hidden = false;
-      botrixLink.hidden = true;
-      setText("member-points", memberNumber(botrix.points));
-      setText("member-level", memberNumber(botrix.level));
-      setText("member-xp", memberNumber(botrix.xp));
-      setText("member-rank", memberNumber(botrix.rank));
-      return;
-    }
-
-    balanceMain.hidden = true;
-    botrixLink.hidden = false;
-    if (botrix.available) {
-      balanceStatus.textContent = "Not in Top Leaderboard yet — ملفك متصل، لكن BotRix يعرض أعلى القائمة فقط.";
-      balanceStatus.dataset.state = "unavailable";
-    } else {
-      balanceStatus.textContent = "تعذر تحميل رصيد BotRix حالياً. يمكنك مراجعة رصيدك الكامل مباشرة.";
-      balanceStatus.dataset.state = "unavailable";
-    }
-  }
-
-  async function loadKickAccount() {
-    try {
-      const response = await fetch(KICK_AUTH_API + "?action=me", {
-        headers: { Accept: "application/json" },
-        credentials: "same-origin",
-        cache: "no-store"
-      });
-      const payload = await response.json();
-      if (!response.ok || !payload.ok) throw new Error(payload.error || "Account lookup failed");
-      if (payload.loggedIn && payload.user) {
-        renderKickAccount(payload);
-      } else {
-        byId("kick-login").hidden = false;
-        byId("kick-user-summary").hidden = true;
-        byId("member-area").hidden = true;
-        if (authFeedbackResult === "success") {
-          showAuthNotice("تعذر استعادة جلسة Kick بعد تسجيل الدخول. حاول مرة أخرى.", "error");
-        }
-      }
-    } catch (error) {
-      if (authFeedbackResult === "success") {
-        showAuthNotice("تعذر التحقق من جلسة Kick بعد تسجيل الدخول. حاول مرة أخرى.", "error");
-      } else if (!authFeedbackActive) {
-        showAuthNotice("تعذر التحقق من جلسة Kick حالياً. أعد المحاولة بعد قليل.", "error");
-      }
-    }
-  }
-
-  async function logoutKickAccount() {
-    const button = byId("kick-logout");
-    button.disabled = true;
-    try {
-      const response = await fetch(KICK_AUTH_API + "?action=logout", {
-        method: "POST",
-        headers: { Accept: "application/json" },
-        credentials: "same-origin"
-      });
-      const payload = await response.json();
-      if (!response.ok || !payload.ok) throw new Error(payload.error || "Logout failed");
-      byId("kick-login").hidden = false;
-      byId("kick-user-summary").hidden = true;
-      byId("member-area").hidden = true;
-      showAuthNotice("تم تسجيل الخروج من Kick.", "success");
-    } catch (error) {
-      showAuthNotice("تعذر تسجيل الخروج حالياً. حاول مرة أخرى.", "error");
-    } finally {
-      button.disabled = false;
-    }
   }
 
   function firstDefined() {
@@ -177,14 +85,25 @@
     return [];
   }
 
-  async function fetchResource(resource) {
-    const response = await fetch(API + "?resource=" + encodeURIComponent(resource), {
-      headers: { Accept: "application/json" },
-      cache: resource === "chat" ? "no-store" : "default"
-    });
-    const payload = await response.json();
-    if (!response.ok || !payload.ok) throw new Error(payload.error || "تعذر تحميل " + resource);
-    return payload;
+  function leaderboardEntries(data) {
+    const list = asList(data);
+    if (list.length) return list;
+    if (!data || typeof data !== "object" || Array.isArray(data)) return [];
+    return Object.keys(data).map(function (name) {
+      const entry = data[name];
+      return entry && typeof entry === "object"
+        ? Object.assign({ name: name }, entry)
+        : null;
+    }).filter(Boolean);
+  }
+
+  function databaseError(resource, error) {
+    const code = error && error.code ? " (" + error.code + ")" : "";
+    console.warn("Realtime Database " + resource + " request failed" + code + "; keeping fallback data.", error);
+  }
+
+  function unavailableResource(resource) {
+    return Promise.reject(new Error("Dynamic " + resource + " data is unavailable on static hosting."));
   }
 
   function renderSocials() {
@@ -265,6 +184,74 @@
       gamesLabel.appendChild(gameLabel);
     });
     meta.replaceChildren(membersLabel, onlineLabel, gamesLabel);
+  }
+
+  function renderCommunityStats(data) {
+    const discord = data.discord || data.discordStats || {};
+    const memberCount = firstDefined(
+      discord.members,
+      discord.memberCount,
+      discord.member_count,
+      discord.approximate_member_count,
+      data.discordMembers,
+      data.memberCount,
+      data.members
+    );
+    const onlineCount = firstDefined(
+      discord.online,
+      discord.onlineCount,
+      discord.online_count,
+      discord.approximate_presence_count,
+      data.discordOnline,
+      data.onlineCount,
+      data.online
+    );
+    const games = Array.isArray(discord.games) ? discord.games : config.fallbacks.discord.games;
+    renderDiscord({
+      name: firstDefined(discord.name, data.discordName, config.fallbacks.discord.name),
+      approximate_member_count: memberCount,
+      approximate_presence_count: onlineCount,
+      profile: { member_count: memberCount, online_count: onlineCount, games: games }
+    });
+
+    const channel = data.kick || data.channel || {};
+    const followers = firstDefined(channel.followers, channel.followers_count, data.followers, data.followersCount);
+    const viewers = firstDefined(channel.viewers, channel.viewer_count, data.viewers, data.viewerCount);
+    if (followers !== null) setText("follower-count", formatNumber(followers));
+    if (viewers !== null) setText("viewer-count", formatNumber(viewers));
+  }
+
+  function subscribeCommunityStats() {
+    if (!database) return;
+    try {
+      onValue(ref("stats"), function (snapshot) {
+        const data = snapshot.val();
+        if (data && typeof data === "object") renderCommunityStats(data);
+      }, function (error) {
+        databaseError("stats", error);
+      });
+    } catch (error) {
+      databaseError("stats", error);
+    }
+  }
+
+  function subscribeMemberProfile(reference, username) {
+    if (activeMemberReference && activeMemberListener) {
+      activeMemberReference.off("value", activeMemberListener);
+    }
+    activeMemberReference = reference;
+    activeMemberListener = function (snapshot) {
+      const saved = snapshot.val();
+      const entry = savedMemberEntry(saved);
+      if (entry) renderMemberProfile(saved.username || username, entry);
+    };
+    try {
+      onValue(reference, activeMemberListener, function (error) {
+        databaseError("members/" + username.toLowerCase(), error);
+      });
+    } catch (error) {
+      databaseError("members/" + username.toLowerCase(), error);
+    }
   }
 
   function setBannerImage(channel) {
@@ -484,7 +471,7 @@
   }
 
   function renderMedia(resource, containerId, emptyMessage) {
-    fetchResource(resource).then(function (payload) {
+    unavailableResource(resource).then(function (payload) {
       const list = asList(payload.data).slice(0, 4);
       const container = byId(containerId);
       if (!list.length) {
@@ -558,7 +545,7 @@
   }
 
   function renderLeaderboardList(resource, id) {
-    fetchResource(resource).then(function (payload) {
+    unavailableResource(resource).then(function (payload) {
       const list = asList(payload.data).slice(0, 5);
       const container = byId(id);
       const board = container.closest(".mini-board");
@@ -601,7 +588,7 @@
   }
 
   function renderPrediction() {
-    fetchResource("prediction").then(function (payload) {
+    unavailableResource("prediction").then(function (payload) {
       const prediction = payload.data && (payload.data.data || payload.data);
       const container = byId("prediction-content");
       if (!prediction || typeof prediction !== "object" || !prediction.title) {
@@ -648,7 +635,7 @@
   }
 
   function renderCategories() {
-    fetchResource("categories").then(function (payload) {
+    unavailableResource("categories").then(function (payload) {
       const categories = asList(payload.data).slice(0, 6);
       const container = byId("category-list");
       if (!categories.length) {
@@ -672,36 +659,196 @@
     });
   }
 
-  async function loadLeaderboard() {
+  function findLeaderboardMember(entries, username) {
+    const target = username.toLowerCase();
+    return entries.find(function (entry) {
+      const name = entry && (entry.name || entry.username);
+      return typeof name === "string" && name.toLowerCase() === target;
+    }) || null;
+  }
+
+  function metricValue(value) {
+    const numeric = Number(value);
+    return value !== null && value !== undefined && value !== "" && Number.isFinite(numeric)
+      ? numeric
+      : null;
+  }
+
+  function memberMetric(value) {
+    return value === null || value === undefined ? "—" : formatNumber(value);
+  }
+
+  function renderMemberProfile(username, entry) {
+    const result = byId("member-profile-result");
+    const metrics = [
+      ["اسم المستخدم", username],
+      ["النقاط", memberMetric(metricValue(entry.points))],
+      ["المستوى", memberMetric(metricValue(entry.level))],
+      ["الخبرة XP", memberMetric(metricValue(entry.xp))],
+      ["الترتيب", memberMetric(metricValue(entry.rank))]
+    ];
+    const fragment = document.createDocumentFragment();
+    metrics.forEach(function (metric) {
+      const item = document.createElement("div");
+      item.className = "member-result-value";
+      const label = document.createElement("span");
+      label.textContent = metric[0];
+      const value = document.createElement("strong");
+      value.textContent = String(metric[1]);
+      item.append(label, value);
+      fragment.appendChild(item);
+    });
+    result.replaceChildren(fragment);
+    result.hidden = false;
+  }
+
+  function setMemberStatus(message, state) {
+    const status = byId("member-lookup-status");
+    status.textContent = message;
+    status.dataset.state = state || "info";
+  }
+
+  async function fetchBotrixLeaderboard() {
+    if (!config.botrixEndpoint) throw new Error("BotRix lookup endpoint is disabled.");
+    const response = await fetch(config.botrixEndpoint, {
+      headers: { Accept: "application/json" },
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error("BotRix lookup failed (" + response.status + ").");
+    const payload = await response.json();
+    if (payload && payload.ok === false) throw new Error(payload.error || "BotRix lookup failed.");
+    return leaderboardEntries(payload && payload.data !== undefined ? payload.data : payload);
+  }
+
+  function savedMemberEntry(saved) {
+    if (!saved || typeof saved !== "object" || !saved.botrix || typeof saved.botrix !== "object") return null;
+    return Object.assign({ name: saved.username }, saved.botrix);
+  }
+
+  async function lookupMember(event) {
+    event.preventDefault();
+    const input = byId("member-username");
+    const button = byId("member-lookup-button");
+    const username = input.value.trim();
+    const key = username.toLowerCase();
+    const result = byId("member-profile-result");
+    if (!/^[a-zA-Z0-9_]{1,25}$/.test(username)) {
+      result.hidden = true;
+      setMemberStatus("أدخل اسم Kick صالحاً باستخدام الحروف والأرقام والشرطة السفلية فقط.", "error");
+      return;
+    }
+
+    button.disabled = true;
+    result.hidden = true;
+    setMemberStatus("جارٍ البحث في قائمة BotRix العامة…");
+    let memberReference = null;
+    let savedSnapshot = null;
+    let saved = null;
+    if (database) {
+      try {
+        memberReference = ref("members/" + key);
+        savedSnapshot = await get(memberReference);
+        saved = savedSnapshot.val();
+      } catch (error) {
+        databaseError("members/" + key, error);
+      }
+      if (memberReference) subscribeMemberProfile(memberReference, key);
+    }
+
+    let entry = null;
+    let source = "BotRix";
     try {
-      const payload = await fetchResource("botrix");
-      const list = asList(payload.data);
-      if (list.length) {
-        leaderboard = list;
-        setText("leaderboard-source", payload.source === "upstream" ? "مباشر من BotRix" : "نسخة محفوظة من info.txt");
+      entry = findLeaderboardMember(await fetchBotrixLeaderboard(), username);
+      if (!entry) {
+        setMemberStatus("لم يظهر هذا الاسم في قائمة BotRix العامة.", "error");
+        button.disabled = false;
+        return;
       }
     } catch (error) {
-      setText("leaderboard-source", "نسخة محفوظة من info.txt");
+      console.warn("Live BotRix lookup failed; trying saved fallback data.", error);
+      source = "fallback";
+      entry = findLeaderboardMember(leaderboard, username) ||
+        findLeaderboardMember(config.fallbacks.botrix, username) ||
+        findLeaderboardMember(saved ? [savedMemberEntry(saved)] : [], username);
+      if (!entry) {
+        setMemberStatus("تعذر الاتصال بـ BotRix ولم تتوفر بيانات محفوظة لهذا الاسم.", "error");
+        button.disabled = false;
+        return;
+      }
     }
-    renderLeaderboard();
+
+    const normalizedName = String(entry.name || entry.username || username);
+    const profile = {
+      points: metricValue(entry.points),
+      level: metricValue(entry.level),
+      xp: metricValue(entry.xp),
+      rank: metricValue(entry.rank)
+    };
+    renderMemberProfile(normalizedName, profile);
+
+    if (source === "fallback") {
+      setMemberStatus("تُعرض بيانات محفوظة أو احتياطية؛ لم يتم تحديث Firebase.", "info");
+      button.disabled = false;
+      return;
+    }
+    setMemberStatus("تم العثور على الرصيد. حفظ ملفات الأعضاء متوقف حتى تفعيل تحقق آمن للهوية.", "info");
+    button.disabled = false;
+  }
+
+  async function loadLeaderboard() {
+    if (!database) {
+      setText("leaderboard-source", "نسخة محفوظة من info.txt");
+      return;
+    }
+    let reference;
+    try {
+      reference = ref("leaderboard");
+    } catch (error) {
+      databaseError("leaderboard", error);
+      return;
+    }
+    try {
+      const snapshot = await get(reference);
+      const entries = leaderboardEntries(snapshot.val());
+      if (entries.length) {
+        leaderboard = entries;
+        setText("leaderboard-source", "مباشر من Firebase");
+        renderLeaderboard();
+      }
+    } catch (error) {
+      databaseError("leaderboard", error);
+    }
+    try {
+      onValue(reference, function (snapshot) {
+        const entries = leaderboardEntries(snapshot.val());
+        if (!entries.length) return;
+        leaderboard = entries;
+        setText("leaderboard-source", "مباشر من Firebase");
+        renderLeaderboard();
+      }, function (error) {
+        databaseError("leaderboard", error);
+      });
+    } catch (error) {
+      databaseError("leaderboard", error);
+    }
   }
 
   async function loadChannel() {
     try {
-      const payload = await fetchResource("channel");
+      const payload = await unavailableResource("channel");
       renderChannel(payload.data);
     } catch (error) {
       const status = byId("live-status");
       status.classList.remove("is-live");
       status.classList.add("is-offline");
-      setText("live-status-text", "تعذر تحديث حالة القناة");
+      setText("live-status-text", "تابع حالة البث على قناة Kick");
       setPlayerStatus("unavailable");
     }
   }
 
   async function loadDiscord() {
     try {
-      const payload = await fetchResource("discord");
+      const payload = await unavailableResource("discord");
       renderDiscord(payload.data);
     } catch (error) {
       renderDiscord(config.fallbacks.discord);
@@ -710,7 +857,7 @@
 
   async function loadChat() {
     try {
-      const payload = await fetchResource("chat");
+      const payload = await unavailableResource("chat");
       chatMessages = normalizeChat(payload.data);
       renderChat();
       const now = new Date();
@@ -726,9 +873,8 @@
   byId("leaderboard-search").addEventListener("input", renderLeaderboard);
   byId("leaderboard-sort").addEventListener("change", renderLeaderboard);
   byId("chat-search").addEventListener("input", renderChat);
-  byId("kick-logout").addEventListener("click", logoutKickAccount);
-  handleAuthFeedback();
-  loadKickAccount();
+  byId("member-lookup-form").addEventListener("submit", lookupMember);
+  subscribeCommunityStats();
   loadLeaderboard();
   loadChannel();
   loadDiscord();
@@ -739,6 +885,4 @@
   renderCategories();
   renderLeaderboardList("subscriptions", "subs-list");
   renderLeaderboardList("kicks", "kicks-list");
-  window.setInterval(loadChat, 30000);
-  window.setInterval(loadChannel, 120000);
 }());

@@ -1,4 +1,24 @@
+window.LILITH_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAVoP7bX_Baejw7mIg9R07H7AFUYPeEW0A",
+  authDomain: "patchisi-online-game.firebaseapp.com",
+  databaseURL: "https://patchisi-online-game-default-rtdb.firebaseio.com",
+  projectId: "patchisi-online-game",
+  storageBucket: "patchisi-online-game.firebasestorage.app",
+  messagingSenderId: "505649893262",
+  appId: "1:505649893262:web:616a91f0359b7ddd099edf",
+  measurementId: "G-V4CEPP768E"
+};
+
+window.validateFirebaseConfig = function (config) {
+  const requiredFields = ["apiKey", "authDomain", "databaseURL", "projectId", "appId"];
+  return Boolean(config && requiredFields.every(function (field) {
+    return typeof config[field] === "string" && config[field].trim() !== "";
+  }));
+};
+
 window.LILITH_CONFIG = {
+  oauthEndpoint: "",
+  botrixEndpoint: "https://lilith-2ya.netlify.app/.netlify/functions/channel-data?resource=botrix",
   channel: {
     name: "Lilith_2ya",
     kickUrl: "https://kick.com/lilith_2ya",
