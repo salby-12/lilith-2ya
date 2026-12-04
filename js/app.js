@@ -3,9 +3,12 @@
 
   const config = window.LILITH_CONFIG;
   const API = "/.netlify/functions/channel-data";
+  const KICK_AUTH_API = "/.netlify/functions/kick-auth";
   const numberFormat = new Intl.NumberFormat("ar");
   let leaderboard = config.fallbacks.botrix.slice();
   let chatMessages = [];
+  let authFeedbackActive = false;
+  let authFeedbackResult = "";
 
   function byId(id) {
     return document.getElementById(id);
@@ -19,6 +22,135 @@
   function formatNumber(value) {
     const numeric = Number(value);
     return Number.isFinite(numeric) ? numberFormat.format(numeric) : "—";
+  }
+
+  function showAuthNotice(message, state) {
+    const notice = byId("auth-notice");
+    notice.textContent = message;
+    notice.dataset.state = state || "info";
+    notice.hidden = false;
+  }
+
+  function handleAuthFeedback() {
+    const query = new URLSearchParams(window.location.search);
+    const result = query.get("auth");
+    if (!result) return;
+    authFeedbackActive = true;
+    authFeedbackResult = result;
+    if (result === "success") {
+      showAuthNotice("تم تسجيل الدخول إلى Kick بنجاح.", "success");
+    } else if (result === "cancelled") {
+      showAuthNotice("تم إلغاء تسجيل الدخول. يمكنك المحاولة مرة أخرى متى شئت.", "info");
+    } else {
+      const messages = {
+        config: "تسجيل الدخول غير مهيأ حالياً. يرجى المحاولة لاحقاً.",
+        state: "تعذر التحقق من طلب تسجيل الدخول. حاول مرة أخرى.",
+        code: "لم يكتمل رد Kick. حاول تسجيل الدخول مرة أخرى.",
+        token: "تعذر إكمال المصادقة مع Kick.",
+        profile: "تمت المصادقة، لكن تعذر قراءة ملف Kick الشخصي.",
+        kick: "تعذر إكمال تسجيل الدخول مع Kick. حاول مرة أخرى."
+      };
+      showAuthNotice(messages[query.get("reason")] || messages.kick, "error");
+    }
+    window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+  }
+
+  function memberNumber(value) {
+    return value === null || value === undefined ? "—" : formatNumber(value);
+  }
+
+  function renderKickAccount(payload) {
+    const user = payload.user;
+    const botrix = payload.botrix || {};
+    const login = byId("kick-login");
+    const summary = byId("kick-user-summary");
+    const avatar = byId("kick-user-avatar");
+    login.hidden = true;
+    summary.hidden = false;
+    setText("kick-user-name", user.username);
+    avatar.onerror = function () {
+      avatar.onerror = null;
+      avatar.src = "./logo.jpg";
+    };
+    avatar.src = typeof user.profile_picture === "string" && user.profile_picture.startsWith("https://")
+      ? user.profile_picture
+      : "./logo.jpg";
+    byId("member-area").hidden = false;
+    const balanceStatus = byId("member-balance-status");
+    const balanceMain = byId("member-balance-main");
+    const botrixLink = byId("botrix-profile-link");
+
+    if (botrix.available && botrix.found) {
+      balanceStatus.textContent = "تم العثور على حسابك في قائمة BotRix العامة.";
+      balanceStatus.dataset.state = "available";
+      balanceMain.hidden = false;
+      botrixLink.hidden = true;
+      setText("member-points", memberNumber(botrix.points));
+      setText("member-level", memberNumber(botrix.level));
+      setText("member-xp", memberNumber(botrix.xp));
+      setText("member-rank", memberNumber(botrix.rank));
+      return;
+    }
+
+    balanceMain.hidden = true;
+    botrixLink.hidden = false;
+    if (botrix.available) {
+      balanceStatus.textContent = "Not in Top Leaderboard yet — ملفك متصل، لكن BotRix يعرض أعلى القائمة فقط.";
+      balanceStatus.dataset.state = "unavailable";
+    } else {
+      balanceStatus.textContent = "تعذر تحميل رصيد BotRix حالياً. يمكنك مراجعة رصيدك الكامل مباشرة.";
+      balanceStatus.dataset.state = "unavailable";
+    }
+  }
+
+  async function loadKickAccount() {
+    try {
+      const response = await fetch(KICK_AUTH_API + "?action=me", {
+        headers: { Accept: "application/json" },
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || "Account lookup failed");
+      if (payload.loggedIn && payload.user) {
+        renderKickAccount(payload);
+      } else {
+        byId("kick-login").hidden = false;
+        byId("kick-user-summary").hidden = true;
+        byId("member-area").hidden = true;
+        if (authFeedbackResult === "success") {
+          showAuthNotice("تعذر استعادة جلسة Kick بعد تسجيل الدخول. حاول مرة أخرى.", "error");
+        }
+      }
+    } catch (error) {
+      if (authFeedbackResult === "success") {
+        showAuthNotice("تعذر التحقق من جلسة Kick بعد تسجيل الدخول. حاول مرة أخرى.", "error");
+      } else if (!authFeedbackActive) {
+        showAuthNotice("تعذر التحقق من جلسة Kick حالياً. أعد المحاولة بعد قليل.", "error");
+      }
+    }
+  }
+
+  async function logoutKickAccount() {
+    const button = byId("kick-logout");
+    button.disabled = true;
+    try {
+      const response = await fetch(KICK_AUTH_API + "?action=logout", {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        credentials: "same-origin"
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || "Logout failed");
+      byId("kick-login").hidden = false;
+      byId("kick-user-summary").hidden = true;
+      byId("member-area").hidden = true;
+      showAuthNotice("تم تسجيل الخروج من Kick.", "success");
+    } catch (error) {
+      showAuthNotice("تعذر تسجيل الخروج حالياً. حاول مرة أخرى.", "error");
+    } finally {
+      button.disabled = false;
+    }
   }
 
   function firstDefined() {
@@ -558,6 +690,9 @@
   byId("leaderboard-search").addEventListener("input", renderLeaderboard);
   byId("leaderboard-sort").addEventListener("change", renderLeaderboard);
   byId("chat-search").addEventListener("input", renderChat);
+  byId("kick-logout").addEventListener("click", logoutKickAccount);
+  handleAuthFeedback();
+  loadKickAccount();
   loadLeaderboard();
   loadChannel();
   loadDiscord();
