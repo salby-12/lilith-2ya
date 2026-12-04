@@ -9,7 +9,6 @@ const RESOURCES = {
   clips: `${BASE}/channels/${CHANNEL_ID}/clips?sort=views&time=all`,
   categories: `${BASE}/channels/${CHANNEL_ID}/recent-categories`,
   prediction: "https://kick.com/api/v2/channels/lilith_2ya/predictions/latest",
-  emotes: "https://kick.com/emotes/lilith_2ya",
   chat: `${BASE}/chat/${CHANNEL_ID}/history`,
   discord: "https://discord.com/api/v9/invites/a4mNMBC2PA?with_counts=true&with_expiration=true&with_permissions=true&with_games=true"
 };
@@ -37,20 +36,30 @@ export async function handler(event) {
   try {
     const response = await fetch(url, {
       headers: {
-        Accept: "application/json",
-        "User-Agent": "Lilith-2ya-community-site/1.0"
+        Accept: "application/json, text/plain, */*",
+        Referer: "https://kick.com/",
+        "User-Agent": "Mozilla/5.0 (compatible; Lilith-2ya-community-site/1.0)"
       },
       signal: controller.signal
     });
     if (!response.ok) {
       return respond(502, { ok: false, error: `Upstream request failed (${response.status})`, resource }, resource);
     }
-    const contentType = response.headers.get("content-type") || "";
-    if (!contentType.includes("json")) {
-      return respond(502, { ok: false, error: "Upstream did not return JSON", resource }, resource);
+    const body = await response.text();
+    if (!body.trim()) {
+      return respond(502, { ok: false, error: "Upstream returned an empty response", resource }, resource);
     }
-    const data = await response.json();
-    return respond(200, { ok: true, source: "upstream", resource, data }, resource);
+    let data;
+    try {
+      data = JSON.parse(body);
+    } catch (error) {
+      return respond(502, { ok: false, error: "Upstream returned invalid JSON", resource }, resource);
+    }
+    if (data === null || (typeof data !== "object" && !Array.isArray(data))) {
+      return respond(502, { ok: false, error: "Upstream returned an unexpected response", resource }, resource);
+    }
+    const empty = Array.isArray(data) ? data.length === 0 : Object.keys(data).length === 0;
+    return respond(200, { ok: true, source: "upstream", resource, data, empty }, resource);
   } catch (error) {
     const message = error && error.name === "AbortError" ? "Upstream request timed out" : "Upstream request unavailable";
     return respond(502, { ok: false, error: message, resource }, resource);
