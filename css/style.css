@@ -19,6 +19,40 @@ button,input,select{font:inherit}
 .main-nav a{transition:color .2s}
 .main-nav a:hover,.text-link:hover{color:var(--pink-soft)}
 .header-cta{display:flex;align-items:center;gap:9px;padding:10px 15px;border:1px solid #53fc1845;border-radius:12px;background:#53fc180a;color:#d9ffd0;font-size:13px;font-weight:700}
+.header-actions{display:flex;align-items:center;gap:10px}
+.account-area{display:flex;align-items:center}
+.kick-sign-in{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid #53fc1870;border-radius:12px;background:linear-gradient(115deg,#53fc1820,#53fc1809);color:#e2ffd8;font-size:11px;font-weight:800;white-space:nowrap;transition:transform .2s,box-shadow .2s,border-color .2s}
+.kick-sign-in:hover{transform:translateY(-2px);border-color:#53fc18;box-shadow:0 7px 22px #53fc1820}
+.kick-sign-icon{width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:var(--green);color:#10140e;font:900 11px 'Segoe UI',sans-serif}
+.kick-user-summary{display:flex;align-items:center;gap:8px;max-width:230px;padding:4px 5px 4px 9px;border:1px solid #53fc1838;border-radius:14px;background:#53fc1809}
+.kick-user-avatar{width:30px;height:30px;flex:0 0 30px;border:1px solid #53fc1855;border-radius:50%;object-fit:cover}
+.kick-user-name{max-width:90px;overflow:hidden;color:#f0ffeb;font-size:11px;font-weight:700;text-overflow:ellipsis;white-space:nowrap;direction:ltr}
+.kick-logout{padding:6px 8px;border:1px solid #ffffff15;border-radius:9px;background:#ffffff08;color:#cbbdca;font-size:10px;cursor:pointer;transition:color .2s,border-color .2s}
+.kick-logout:hover{border-color:#ff7fc05a;color:#ffb6d8}
+.auth-notice{margin-top:12px;padding:10px 14px;border:1px solid #ff7fc033;border-radius:12px;background:#ff1c900b;color:#ffd2e7;font-size:12px}
+.auth-notice[data-state="error"]{border-color:#ff777744;background:#ff33330b;color:#ffc1c1}
+.member-area{padding-top:18px}
+.member-balance-card{display:grid;grid-template-columns:minmax(210px,.72fr) minmax(0,1.28fr);gap:22px;align-items:center;padding:22px 24px;border:1px solid #ff7fc03b;border-radius:20px;background:radial-gradient(ellipse at 100% 0,#ff1c9016,transparent 42%),linear-gradient(120deg,#211722,#17121a 70%,#14200f);box-shadow:0 16px 42px #0003;animation:soft-arrive .55s ease both}
+.member-card-intro{padding-inline-end:18px;border-inline-end:1px solid #ffffff12}
+.member-card-kicker{display:flex;align-items:center;gap:7px;color:#c3efb7;font-size:10px;font-weight:700}
+.member-live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px #53fc18}
+.member-card-intro h2{margin:8px 0 3px;font:800 23px/1.2 'Segoe UI',sans-serif;letter-spacing:-.7px}
+.member-card-intro>p{margin:0;color:#a89aa8;font-size:11px}
+.member-balance-content{min-width:0}
+.member-balance-status{margin-bottom:10px;color:#ffb7d8;font-size:12px;font-weight:700}
+.member-balance-status[data-state="available"]{color:#c7ffb8}
+.member-balance-status[data-state="unavailable"]{color:#e0c3dc}
+.member-balance-main{display:grid;grid-template-columns:minmax(130px,.7fr) minmax(0,1.3fr);gap:12px;align-items:stretch}
+.balance-primary,.balance-details>div{border:1px solid #ffffff10;border-radius:13px;background:#0f0b1280}
+.balance-primary{display:flex;flex-direction:column;justify-content:center;padding:12px 15px}
+.balance-primary>span,.balance-primary>small,.balance-details span{color:#9e909e;font-size:10px}
+.balance-primary>strong{margin:2px 0;color:#ffacd2;font:800 25px/1.2 'Segoe UI',sans-serif;text-shadow:0 0 18px #ff1c9028}
+.balance-primary>small{font-size:9px}
+.balance-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.balance-details>div{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:10px 12px}
+.balance-details strong{color:#f3e7f1;font:700 15px/1.2 'Segoe UI',sans-serif;overflow-wrap:anywhere}
+.botrix-profile-link{display:inline-flex;align-items:center;gap:7px;margin-top:12px;color:#ffc2df;font-size:11px;font-weight:700;transition:color .2s}
+.botrix-profile-link:hover{color:#fff}
 .kick-dot,.data-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px #53fc18}
 .hero{padding-top:27px}
 .hero-banner{position:relative;isolation:isolate;min-height:384px;overflow:hidden;border:1px solid rgba(255,255,255,.11);border-radius:26px;background:radial-gradient(ellipse at 75% 4%,#71304e 0%,transparent 42%),radial-gradient(ellipse at 10% 100%,#31202d 0%,transparent 48%),linear-gradient(120deg,#1b111a,#281621 60%,#111911);box-shadow:0 18px 70px #0005}
@@ -177,7 +211,23 @@ button,input,select{font:inherit}
   .brand-mark{width:36px;height:36px}
   .brand-name{font-size:16px}
   .main-nav{display:none}
-  .header-cta{padding:8px 11px;font-size:11px}
+  .header-actions{gap:0}
+  .header-cta{display:none}
+  .kick-sign-in{min-height:36px;padding:0 9px;font-size:10px}
+  .kick-sign-icon{width:22px;height:22px}
+  .kick-user-summary{gap:5px;padding:3px 4px}
+  .kick-user-avatar{width:27px;height:27px;flex-basis:27px}
+  .kick-user-name{max-width:70px;font-size:10px}
+  .kick-logout{padding:5px 6px;font-size:9px}
+  .member-area{padding-top:13px}
+  .member-balance-card{grid-template-columns:1fr;gap:15px;padding:17px}
+  .member-card-intro{padding:0;border:0}
+  .member-card-intro h2{font-size:21px}
+  .member-balance-main{grid-template-columns:1fr}
+  .balance-primary{min-height:90px}
+  .balance-details{gap:6px}
+  .balance-details>div{padding:9px}
+  .balance-details strong{font-size:13px}
   .hero{padding-top:17px}
   .hero-banner{min-height:420px;border-radius:21px}
   .banner-topline{top:17px;right:17px;left:17px}
