@@ -6,7 +6,6 @@
   const numberFormat = new Intl.NumberFormat("ar");
   let leaderboard = config.fallbacks.botrix.slice();
   let chatMessages = [];
-  let manualChatImport = false;
 
   function byId(id) {
     return document.getElementById(id);
@@ -154,19 +153,6 @@
     if (description) setText("channel-description", description);
   }
 
-  function followageLabel(followage) {
-    if (followage === -1 || followage === null || followage === undefined) return "—";
-    const date = typeof followage === "object" ? followage.date : followage;
-    if (!date) return "—";
-    const parsed = new Date(String(date).replace(" ", "T") + (String(date).endsWith("Z") ? "" : "Z"));
-    if (Number.isNaN(parsed.getTime())) return String(date);
-    const days = Math.max(0, Math.floor((Date.now() - parsed.getTime()) / 86400000));
-    if (days >= 365) return new Intl.RelativeTimeFormat("ar", { numeric: "auto" }).format(-Math.floor(days / 365), "year");
-    if (days >= 30) return new Intl.RelativeTimeFormat("ar", { numeric: "auto" }).format(-Math.floor(days / 30), "month");
-    if (days >= 7) return new Intl.RelativeTimeFormat("ar", { numeric: "auto" }).format(-Math.floor(days / 7), "week");
-    return new Intl.RelativeTimeFormat("ar", { numeric: "auto" }).format(-days, "day");
-  }
-
   function renderLeaderboard() {
     const query = byId("leaderboard-search").value.trim().toLowerCase();
     const sortKey = byId("leaderboard-sort").value;
@@ -178,7 +164,7 @@
     if (!sorted.length) {
       const row = document.createElement("tr");
       const cell = document.createElement("td");
-      cell.colSpan = 7;
+      cell.colSpan = 6;
       cell.className = "empty-state";
       cell.textContent = "لا توجد نتائج مطابقة.";
       row.appendChild(cell);
@@ -188,14 +174,14 @@
     const fragment = document.createDocumentFragment();
     sorted.forEach(function (entry, index) {
       const row = document.createElement("tr");
+      row.style.animationDelay = Math.min(index, 12) * 30 + "ms";
       const values = [
         { className: "", value: String(index + 1), rank: true },
         { className: "user-cell", value: entry.name || "مشاهد" },
         { className: "", value: formatNumber(entry.level) },
         { className: "", value: formatNumber(entry.points) },
         { className: "", value: formatNumber(entry.xp) },
-        { className: "", value: formatNumber(entry.watchtime) + " د" },
-        { className: "", value: followageLabel(entry.followage) }
+        { className: "", value: formatNumber(entry.watchtime) + " د" }
       ];
       values.forEach(function (item, cellIndex) {
         const cell = document.createElement("td");
@@ -557,33 +543,12 @@
   async function loadChat() {
     try {
       const payload = await fetchResource("chat");
-      if (!manualChatImport) {
-        chatMessages = normalizeChat(payload.data);
-        renderChat();
-      }
+      chatMessages = normalizeChat(payload.data);
+      renderChat();
       const now = new Date();
       setText("chat-updated", "آخر تحديث " + now.toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" }) + " · كل 30 ثانية");
     } catch (error) {
-      if (!manualChatImport && !chatMessages.length) renderChat();
-    }
-  }
-
-  function importChatJson() {
-    const status = byId("chat-import-status");
-    try {
-      const imported = normalizeChat(JSON.parse(byId("chat-json-input").value));
-      if (!imported.length) {
-        status.textContent = "لم نعثر على رسائل بصيغة Kick في JSON.";
-        return;
-      }
-      chatMessages = imported;
-      manualChatImport = true;
-      byId("chat-search").value = "";
-      renderChat();
-      setText("chat-updated", "رسائل مستوردة يدوياً · " + formatNumber(imported.length) + " رسالة");
-      status.textContent = "تم عرض " + formatNumber(imported.length) + " رسالة.";
-    } catch (error) {
-      status.textContent = "تعذر تحليل JSON. تأكد من لصق استجابة صحيحة.";
+      if (!chatMessages.length) renderChat();
     }
   }
 
@@ -593,7 +558,6 @@
   byId("leaderboard-search").addEventListener("input", renderLeaderboard);
   byId("leaderboard-sort").addEventListener("change", renderLeaderboard);
   byId("chat-search").addEventListener("input", renderChat);
-  byId("chat-import-button").addEventListener("click", importChatJson);
   loadLeaderboard();
   loadChannel();
   loadDiscord();
