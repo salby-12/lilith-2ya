@@ -25,10 +25,23 @@
       <a href="#live-chat">الشات</a>
       <a href="#moments">اللحظات</a>
     </nav>
-    <a class="header-cta" href="https://kick.com/lilith_2ya" target="_blank" rel="noopener noreferrer">
-      <span class="kick-dot"></span> تابع على Kick <span aria-hidden="true">↗</span>
-    </a>
+    <div class="header-actions">
+      <a class="header-cta" href="https://kick.com/lilith_2ya" target="_blank" rel="noopener noreferrer">
+        <span class="kick-dot"></span> تابع على Kick <span aria-hidden="true">↗</span>
+      </a>
+      <div class="account-area" id="account-area">
+        <a class="kick-sign-in" id="kick-login" href="/.netlify/functions/kick-auth?action=login">
+          <span class="kick-sign-icon" aria-hidden="true">K</span><span>Sign in with Kick</span>
+        </a>
+        <div class="kick-user-summary" id="kick-user-summary" hidden>
+          <img class="kick-user-avatar" id="kick-user-avatar" src="./logo.jpg" alt="">
+          <span class="kick-user-name" id="kick-user-name"></span>
+          <button class="kick-logout" id="kick-logout" type="button">Logout</button>
+        </div>
+      </div>
+    </div>
   </header>
+  <div class="auth-notice shell" id="auth-notice" role="status" aria-live="polite" hidden></div>
 
   <main id="home">
     <section class="hero shell" aria-labelledby="hero-title">
@@ -55,6 +68,30 @@
           <div><span class="stat-value">2YA</span><span class="stat-label">عائلة واحدة</span></div>
         </div>
       </div>
+    </section>
+
+    <section class="member-area shell" id="member-area" aria-labelledby="member-balance-title" hidden>
+      <article class="member-balance-card">
+        <div class="member-card-intro">
+          <span class="member-card-kicker"><span class="member-live-dot"></span> حساب Kick متصل</span>
+          <h2 id="member-balance-title">Member Balance</h2>
+          <p>رصيد نقاطك ومعلوماتك من لوحة BotRix العامة.</p>
+        </div>
+        <div class="member-balance-content">
+          <div class="member-balance-status" id="member-balance-status" role="status"></div>
+          <div class="member-balance-main" id="member-balance-main" hidden>
+            <div class="balance-primary"><span>Balance</span><strong id="member-points">—</strong><small>BotRix points</small></div>
+            <div class="balance-details">
+              <div><span>Level</span><strong id="member-level">—</strong></div>
+              <div><span>XP</span><strong id="member-xp">—</strong></div>
+              <div><span>Rank</span><strong id="member-rank">—</strong></div>
+            </div>
+          </div>
+          <a class="botrix-profile-link" id="botrix-profile-link" href="https://botrix.live/k/lilith_2ya/leaderboard" target="_blank" rel="noopener noreferrer" hidden>
+            Check your full BotRix balance <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </article>
     </section>
 
     <section class="community-section shell" id="community">
