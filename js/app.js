@@ -6,7 +6,16 @@
   const numberFormat = new Intl.NumberFormat("ar");
   let leaderboard = config.fallbacks.botrix.slice();
   let chatMessages = [];
+  let firebaseStatsLoaded = false;
+  let firebaseStatsData = null;
   let firebaseLeaderboardLoaded = false;
+  let botrixLeaderboardLoaded = false;
+  let firebaseChatLoaded = false;
+  let infoBaseline = {};
+  let infoBaselinePromise = null;
+  let contentData = {};
+  let publicContentData = {};
+  let firebaseContentData = {};
 
   function initializeRealtimeDatabase() {
     if (!window.validateFirebaseConfig(firebaseConfig)) {
@@ -32,16 +41,10 @@
   window.LILITH_DATABASE = initializeRealtimeDatabase();
   const database = window.LILITH_DATABASE;
   const DATABASE_ROOT = "lilith_2ya/";
-  let activeMemberReference = null;
-  let activeMemberListener = null;
 
   function ref(path) {
     if (!database) throw new Error("Realtime Database is not initialized.");
     return database.ref(DATABASE_ROOT + path);
-  }
-
-  function get(reference) {
-    return reference.get();
   }
 
   function onValue(reference, callback, onError) {
@@ -76,14 +79,17 @@
     if (Array.isArray(data)) return data;
     if (!data || typeof data !== "object") return [];
     if (typeof data.content === "string" && data.sender && typeof data.sender === "object") return [data];
-    for (const key of ["data", "items", "results", "videos", "clips", "categories", "messages", "leaderboard"]) {
+    for (const key of ["data", "items", "results", "videos", "clips", "categories", "messages", "leaderboard", "gifts", "kicks_gifts_lifetime", "outcomes"]) {
       if (Array.isArray(data[key])) return data[key];
       if (data[key] && typeof data[key] === "object") {
         const nested = asList(data[key], level + 1);
         if (nested.length) return nested;
       }
     }
-    return [];
+    return Object.keys(data).map(function (key) {
+      const value = data[key];
+      return value && typeof value === "object" ? Object.assign({ id: key }, value) : value;
+    }).filter(function (value) { return value !== undefined && value !== null; });
   }
 
   function leaderboardEntries(data) {
@@ -104,18 +110,39 @@
   }
 
   async function fetchResource(resource) {
-    if (!config.channelDataEndpoint) throw new Error("Channel data endpoint is not configured.");
-    const url = new URL(config.channelDataEndpoint);
-    url.searchParams.set("resource", resource);
+    const publicUrl = config.publicDataEndpoints && config.publicDataEndpoints[resource];
+    const endpoint = publicUrl || config.channelDataEndpoint;
+    if (!endpoint) throw new Error("Data source is not configured for " + resource + ".");
+    const url = new URL(endpoint);
+    if (!publicUrl) url.searchParams.set("resource", resource);
     const response = await fetch(url.toString(), {
       headers: { Accept: "application/json" },
       cache: resource === "chat" || resource === "channel" ? "no-store" : "default"
     });
     const payload = await response.json();
-    if (!response.ok || !payload.ok) {
+    if (!response.ok || payload.ok === false) {
       throw new Error(payload.error || "Failed to load " + resource + ".");
     }
-    return payload;
+    return payload.ok === true ? payload : { ok: true, source: "public", resource: resource, data: payload };
+  }
+
+  function loadInfoBaseline() {
+    if (!infoBaselinePromise) {
+      infoBaselinePromise = fetch("./info.txt", { headers: { Accept: "application/json, text/plain" }, cache: "no-store" })
+        .then(function (response) {
+          if (!response.ok) throw new Error("info.txt returned " + response.status + ".");
+          return response.text();
+        })
+        .then(function (text) {
+          const data = JSON.parse(text);
+          if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("info.txt must contain a JSON object.");
+          infoBaseline = data;
+        })
+        .catch(function (error) {
+          console.warn("Could not load the info.txt baseline; using configured defaults.", error);
+        });
+    }
+    return infoBaselinePromise.then(function () { return infoBaseline; });
   }
 
   function renderSocials() {
@@ -206,11 +233,42 @@
       profile: { games: games }
     });
 
-    const channel = data.kick || data.channel || {};
+    const channel = data.channel || data.kick || {};
     const followers = firstDefined(channel.followers, channel.followers_count, data.followers, data.followersCount);
     const viewers = firstDefined(channel.viewers, channel.viewer_count, data.viewers, data.viewerCount);
     if (followers !== null) setText("follower-count", formatNumber(followers));
     if (viewers !== null) setText("viewer-count", formatNumber(viewers));
+  }
+
+  function applyStats(data) {
+    const base = infoBaseline.stats || {};
+    const incoming = data || {};
+    const merged = Object.assign({}, base, incoming);
+    const incomingChannel = incoming.channel || incoming.kick || {};
+    merged.discord = Object.assign({}, base.discord || {}, incoming.discord || incoming.discordStats || {});
+    merged.channel = Object.assign({}, base.channel || {}, incomingChannel);
+    const incomingFollowers = firstDefined(
+      incomingChannel.followers_count,
+      incomingChannel.followers,
+      incoming.followers,
+      incoming.followersCount
+    );
+    const incomingViewers = firstDefined(
+      incomingChannel.viewer_count,
+      incomingChannel.viewers,
+      incomingChannel.livestream && incomingChannel.livestream.viewer_count,
+      incoming.viewers,
+      incoming.viewerCount
+    );
+    if (incomingFollowers !== null) merged.channel.followers_count = incomingFollowers;
+    if (incomingViewers !== null) {
+      merged.channel.viewer_count = incomingViewers;
+      if (merged.channel.livestream && typeof merged.channel.livestream === "object") {
+        merged.channel.livestream = Object.assign({}, merged.channel.livestream, { viewer_count: incomingViewers });
+      }
+    }
+    renderCommunityStats(merged);
+    renderChannel(merged.channel);
   }
 
   function subscribeCommunityStats() {
@@ -218,7 +276,11 @@
     try {
       onValue(ref("stats"), function (snapshot) {
         const data = snapshot.val();
-        if (data && typeof data === "object") renderCommunityStats(data);
+        if (data && typeof data === "object") {
+          firebaseStatsLoaded = true;
+          firebaseStatsData = data;
+          applyStats(data);
+        }
       }, function (error) {
         databaseError("stats", error);
       });
@@ -227,22 +289,44 @@
     }
   }
 
-  function subscribeMemberProfile(reference, username) {
-    if (activeMemberReference && activeMemberListener) {
-      activeMemberReference.off("value", activeMemberListener);
-    }
-    activeMemberReference = reference;
-    activeMemberListener = function (snapshot) {
-      const saved = snapshot.val();
-      const entry = savedMemberEntry(saved);
-      if (entry) renderMemberProfile(saved.username || username, entry);
-    };
+  function subscribeChat() {
+    if (!database) return;
     try {
-      onValue(reference, activeMemberListener, function (error) {
-        databaseError("members/" + username.toLowerCase(), error);
+      onValue(ref("chat"), function (snapshot) {
+        const messages = normalizeChat(snapshot.val());
+        if (!messages.length) return;
+        firebaseChatLoaded = true;
+        chatMessages = messages;
+        renderChat();
+        setText("chat-updated", "مباشر من Firebase");
+      }, function (error) {
+        databaseError("chat", error);
       });
     } catch (error) {
-      databaseError("members/" + username.toLowerCase(), error);
+      databaseError("chat", error);
+    }
+  }
+
+  function subscribeMembers() {
+    if (!database) return;
+    try {
+      onValue(ref("members"), function (snapshot) {
+        const members = snapshot.val();
+        if (!members || typeof members !== "object") return;
+        const entries = Object.keys(members).map(function (key) {
+          const member = members[key];
+          if (!member || member.identityVerified !== true || !member.botrix) return null;
+          return Object.assign({ name: member.username || key }, member.botrix);
+        }).filter(Boolean);
+        if (!entries.length || firebaseLeaderboardLoaded || botrixLeaderboardLoaded) return;
+        leaderboard = entries;
+        setText("leaderboard-source", "أعضاء موثقون من Firebase");
+        renderLeaderboard();
+      }, function (error) {
+        databaseError("members", error);
+      });
+    } catch (error) {
+      databaseError("members", error);
     }
   }
 
@@ -250,14 +334,17 @@
     const candidates = [
       channel && channel.banner_image && channel.banner_image.src,
       channel && channel.offline_banner_image && channel.offline_banner_image.src,
-      channel && channel.user && channel.user.banner_image && channel.user.banner_image.src
+      channel && channel.user && channel.user.banner_image && channel.user.banner_image.src,
+      channel && channel.bannerImage,
+      config.channel.bannerImage
     ].filter(function (value) { return typeof value === "string" && value.startsWith("https://"); });
     if (!candidates.length) return;
     const banner = byId("hero-banner");
     const image = new Image();
     let candidateIndex = 0;
     image.onload = function () {
-      banner.style.backgroundImage = "url('" + image.src.replace(/['"\\]/g, "") + "')";
+      const source = image.src.replace(/['"\\]/g, "");
+      banner.style.backgroundImage = "linear-gradient(90deg,rgba(13,9,15,.84),rgba(17,11,17,.64) 54%,rgba(16,12,16,.22)),linear-gradient(0deg,rgba(14,9,15,.8),transparent 40%),url('" + source + "')";
       banner.classList.add("has-image");
     };
     image.onerror = function () {
@@ -269,9 +356,10 @@
 
   function setPlayerStatus(state) {
     const labels = {
+      checking: "Checking live status…",
       live: "Live now",
       offline: "Offline",
-      unavailable: "Status unavailable"
+      unavailable: "Open Kick for live status"
     };
     const status = byId("player-live-status");
     if (!status) return;
@@ -284,17 +372,22 @@
     if (!channel || typeof channel !== "object") return;
     setBannerImage(channel);
     const livestream = firstDefined(channel.livestream, channel.stream);
-    const isLive = Boolean(livestream && (livestream.is_live !== false));
-    setPlayerStatus(isLive ? "live" : "offline");
+    const channelLiveState = typeof channel.is_live === "boolean" ? channel.is_live : null;
+    const streamLiveState = livestream && typeof livestream.is_live === "boolean" ? livestream.is_live : null;
+    const isLive = channelLiveState !== null ? channelLiveState : Boolean(livestream && streamLiveState !== false);
+    const liveKnown = channelLiveState !== null || Boolean(livestream);
+    setPlayerStatus(liveKnown ? (isLive ? "live" : "offline") : "unavailable");
     const status = byId("live-status");
     status.classList.toggle("is-live", isLive);
-    status.classList.toggle("is-offline", !isLive);
-    setText("live-status-text", isLive ? "القناة مباشرة الآن" : "القناة غير مباشرة حالياً");
-    const followers = firstDefined(channel.followers_count, channel.followers, channel.followersCount);
-    const viewers = firstDefined(livestream && livestream.viewer_count, livestream && livestream.viewers, channel.viewer_count);
-    setText("follower-count", followers === null ? "—" : formatNumber(followers));
-    setText("viewer-count", viewers === null ? "—" : formatNumber(viewers));
-    const description = firstDefined(channel.user && channel.user.bio, channel.user && channel.user.description, channel.description);
+    status.classList.toggle("is-offline", liveKnown && !isLive);
+    setText("live-status-text", liveKnown
+      ? (isLive ? "القناة مباشرة الآن" : "القناة غير مباشرة حالياً")
+      : "تعذّر التحقق من البث — افتح قناة Kick");
+    const followers = firstDefined(channel.followers_count, channel.followers, channel.followersCount, config.channel.followersFallback);
+    const viewers = firstDefined(livestream && livestream.viewer_count, livestream && livestream.viewers, channel.viewer_count, config.channel.viewersFallback);
+    setText("follower-count", followers === null ? "غير متاح" : formatNumber(followers));
+    setText("viewer-count", viewers === null ? "غير متاح" : formatNumber(viewers));
+    const description = firstDefined(channel.user && channel.user.bio, channel.user && channel.user.description, channel.description, config.channel.description);
     if (description) setText("channel-description", description);
   }
 
@@ -359,7 +452,11 @@
   }
 
   function normalizeChat(data) {
-    return asList(data).filter(function (message) {
+    let messages = asList(data);
+    if (!messages.length && data && typeof data === "object" && !Array.isArray(data)) {
+      messages = Object.keys(data).map(function (key) { return data[key]; });
+    }
+    return messages.filter(function (message) {
       return message && typeof message === "object";
     }).map(function (message) {
       const user = message.sender || message.user || message.user_info || {};
@@ -459,34 +556,47 @@
   }
 
   function itemTitle(item) {
+    if (typeof item === "string") return item;
     return firstDefined(item.title, item.name, item.category_name, item.game_name, item.slug, "محتوى من القناة");
   }
 
-  function renderMedia(resource, containerId, emptyMessage) {
-    fetchResource(resource).then(function (payload) {
-      const list = asList(payload.data).slice(0, 4);
-      const container = byId(containerId);
-      if (!list.length) {
-        if (resource === "clips") {
-          container.closest(".content-panel").hidden = true;
-          updateContentGrid();
-          return;
-        }
-        const empty = document.createElement("div");
-        empty.className = "empty-state";
-        empty.textContent = emptyMessage;
-        container.appendChild(empty);
-        return;
-      }
-      const fragment = document.createDocumentFragment();
-      list.forEach(function (item) {
-        const url = firstDefined(item.url, item.video_url, item.clip_url, item.playback_url);
+  function renderMedia(data, containerId, emptyMessage, kind) {
+    const list = asList(data).slice(0, 4);
+    const container = byId(containerId);
+    if (!list.length) {
+      container.replaceChildren();
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = emptyMessage;
+      container.appendChild(empty);
+      container.closest(".content-panel").hidden = false;
+      updateContentGrid();
+      return;
+    }
+    const fragment = document.createDocumentFragment();
+    list.forEach(function (item) {
+        const id = firstDefined(item.id, item.video_id, item.slug);
+        const url = firstDefined(
+          item.url,
+          item.video_url,
+          item.clip_url,
+          kind === "clips" && id ? "https://kick.com/lilith_2ya?clip=" + encodeURIComponent(id) : null,
+          kind === "videos" && id ? "https://kick.com/video/" + encodeURIComponent(id) : null,
+          item.playback_url
+        );
         const title = itemTitle(item);
         const card = document.createElement("div");
         card.className = "media-item";
         const thumb = document.createElement("span");
         thumb.className = "media-thumb";
-        const imageUrl = firstDefined(item.thumbnail, item.thumbnail_url, item.preview, item.cover);
+        const imageUrl = firstDefined(
+          item.thumbnail_url,
+          item.thumbnail && item.thumbnail.src,
+          item.thumbnail && item.thumbnail.url,
+          item.thumbnail,
+          item.preview,
+          item.cover
+        );
         if (typeof imageUrl === "string" && imageUrl.startsWith("https://")) {
           const image = document.createElement("img");
           image.src = imageUrl;
@@ -510,25 +620,15 @@
           info.appendChild(titleNode);
         }
         const meta = document.createElement("span");
-        const views = firstDefined(item.views, item.view_count);
+        const views = firstDefined(item.views, item.views_count, item.view_count, item.viewer_count);
         meta.textContent = views === null ? "من قناة Lilith_2ya" : formatNumber(views) + " مشاهدة";
         info.appendChild(meta);
         card.append(thumb, info);
         fragment.appendChild(card);
-      });
-      container.closest(".content-panel").hidden = false;
-      updateContentGrid();
-      container.replaceChildren(fragment);
-    }).catch(function () {
-      const container = byId(containerId);
-      if (resource === "clips") {
-        container.closest(".content-panel").hidden = true;
-        updateContentGrid();
-        return;
-      }
-      container.textContent = emptyMessage;
-      container.classList.add("empty-state");
     });
+    container.closest(".content-panel").hidden = false;
+    container.replaceChildren(fragment);
+    updateContentGrid();
   }
 
   function updateContentGrid() {
@@ -536,18 +636,22 @@
     if (grid) grid.hidden = !Array.from(grid.children).some(function (child) { return !child.hidden; });
   }
 
-  function renderLeaderboardList(resource, id) {
-    fetchResource(resource).then(function (payload) {
-      const list = asList(payload.data).slice(0, 5);
-      const container = byId(id);
-      const board = container.closest(".mini-board");
-      if (!list.length) {
-        board.hidden = true;
-        updateCommunityLeaderboards();
-        return;
-      }
-      const fragment = document.createDocumentFragment();
-      list.forEach(function (item, index) {
+  function renderLeaderboardList(data, id) {
+    const list = asList(data).slice(0, 5);
+    const container = byId(id);
+    const board = container.closest(".mini-board");
+    if (!list.length) {
+      container.replaceChildren();
+      const empty = document.createElement("span");
+      empty.className = "muted";
+      empty.textContent = "لا توجد بيانات متاحة حالياً.";
+      container.appendChild(empty);
+      board.hidden = false;
+      updateCommunityLeaderboards();
+      return;
+    }
+    const fragment = document.createDocumentFragment();
+    list.forEach(function (item, index) {
         const row = document.createElement("div");
         row.className = "mini-row";
         const name = document.createElement("span");
@@ -555,17 +659,13 @@
         name.textContent = (index + 1) + ". " + firstDefined(item.username, item.name, item.user && item.user.username, "مشاهد");
         const value = document.createElement("span");
         value.className = "mini-row-value";
-        value.textContent = formatNumber(firstDefined(item.amount, item.total, item.count, item.kicks, item.value));
+        value.textContent = formatNumber(firstDefined(item.amount, item.quantity, item.total, item.count, item.kicks, item.value));
         row.append(name, value);
         fragment.appendChild(row);
-      });
-      board.hidden = false;
-      updateCommunityLeaderboards();
-      container.replaceChildren(fragment);
-    }).catch(function () {
-      byId(id).closest(".mini-board").hidden = true;
-      updateCommunityLeaderboards();
     });
+    board.hidden = false;
+    updateCommunityLeaderboards();
+    container.replaceChildren(fragment);
   }
 
   function updateCommunityLeaderboards() {
@@ -579,24 +679,32 @@
     panel.hidden = byId("prediction-block").hidden && categories.hidden;
   }
 
-  function renderPrediction() {
-    fetchResource("prediction").then(function (payload) {
-      const prediction = payload.data && (payload.data.data || payload.data);
-      const container = byId("prediction-content");
-      if (!prediction || typeof prediction !== "object" || !prediction.title) {
-        byId("prediction-block").hidden = true;
-        updateCompactPanel();
-        return;
-      }
+  function renderPrediction(data) {
+    let prediction = data;
+    for (let depth = 0; depth < 4 && prediction && typeof prediction === "object" && !prediction.title; depth += 1) {
+      prediction = firstDefined(prediction.prediction, prediction.data, prediction.result);
+    }
+    const container = byId("prediction-content");
+    if (!prediction || typeof prediction !== "object" || !prediction.title) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "لا توجد تحديات متاحة حالياً.";
+      container.replaceChildren(empty);
+      byId("prediction-block").hidden = false;
+      updateCompactPanel();
+      return;
+    }
       const title = document.createElement("p");
       title.className = "prediction-title";
       title.textContent = prediction.title;
-      const options = asList(prediction.options || prediction.answers);
+      const options = asList(prediction.options || prediction.answers || prediction.outcomes);
       const fragment = document.createDocumentFragment();
       fragment.appendChild(title);
       options.forEach(function (option) {
-        const votes = Number(firstDefined(option.votes, option.vote_count, option.amount, 0)) || 0;
-        const total = options.reduce(function (sum, current) { return sum + (Number(firstDefined(current.votes, current.vote_count, current.amount, 0)) || 0); }, 0);
+        const votes = Number(firstDefined(option.votes, option.vote_count, option.amount, option.total_vote_amount, 0)) || 0;
+        const total = options.reduce(function (sum, current) {
+          return sum + (Number(firstDefined(current.votes, current.vote_count, current.amount, current.total_vote_amount, 0)) || 0);
+        }, 0);
         const row = document.createElement("div");
         row.className = "prediction-option";
         const label = document.createElement("span");
@@ -617,24 +725,21 @@
       state.className = "prediction-state";
       state.textContent = firstDefined(prediction.status, prediction.state, "آخر توقع");
       fragment.appendChild(state);
-      byId("prediction-block").hidden = false;
-      updateCompactPanel();
-      container.replaceChildren(fragment);
-    }).catch(function () {
-      byId("prediction-block").hidden = true;
-      updateCompactPanel();
-    });
+    byId("prediction-block").hidden = false;
+    updateCompactPanel();
+    container.replaceChildren(fragment);
   }
 
-  function renderCategories() {
-    fetchResource("categories").then(function (payload) {
-      const categories = asList(payload.data).slice(0, 6);
-      const container = byId("category-list");
-      if (!categories.length) {
-        container.closest(".category-block").hidden = true;
-        updateCompactPanel();
-        return;
-      }
+  function renderCategories(data) {
+    const categories = asList(data).slice(0, 6);
+    const container = byId("category-list");
+    if (!categories.length) {
+      container.textContent = "لا توجد تصنيفات متاحة حالياً.";
+      container.classList.add("muted");
+      container.closest(".category-block").hidden = false;
+      updateCompactPanel();
+      return;
+    }
       const fragment = document.createDocumentFragment();
       categories.forEach(function (category) {
         const chip = document.createElement("span");
@@ -642,489 +747,115 @@
         chip.textContent = itemTitle(category);
         fragment.appendChild(chip);
       });
-      container.closest(".category-block").hidden = false;
-      updateCompactPanel();
-      container.replaceChildren(fragment);
-    }).catch(function () {
-      byId("category-list").closest(".category-block").hidden = true;
-      updateCompactPanel();
-    });
-  }
-
-  function findLeaderboardMember(entries, username) {
-    const target = username.toLowerCase();
-    return entries.find(function (entry) {
-      const name = entry && (entry.name || entry.username);
-      return typeof name === "string" && name.toLowerCase() === target;
-    }) || null;
-  }
-
-  function metricValue(value) {
-    const numeric = Number(value);
-    return value !== null && value !== undefined && value !== "" && Number.isFinite(numeric)
-      ? numeric
-      : null;
-  }
-
-  function memberMetric(value) {
-    return value === null || value === undefined ? "—" : formatNumber(value);
-  }
-
-  function renderMemberProfile(username, entry) {
-    const result = byId("member-profile-result");
-    const metrics = [
-      ["اسم المستخدم", username],
-      ["النقاط", memberMetric(metricValue(entry.points))],
-      ["المستوى", memberMetric(metricValue(entry.level))],
-      ["الخبرة XP", memberMetric(metricValue(entry.xp))],
-      ["الترتيب", memberMetric(metricValue(entry.rank))]
-    ];
-    const fragment = document.createDocumentFragment();
-    metrics.forEach(function (metric) {
-      const item = document.createElement("div");
-      item.className = "member-result-value";
-      const label = document.createElement("span");
-      label.textContent = metric[0];
-      const value = document.createElement("strong");
-      value.textContent = String(metric[1]);
-      item.append(label, value);
-      fragment.appendChild(item);
-    });
-    result.replaceChildren(fragment);
-    result.hidden = false;
-  }
-
-  function setMemberStatus(message, state) {
-    const status = byId("member-lookup-status");
-    status.textContent = message;
-    status.dataset.state = state || "info";
-  }
-
-  function showAuthNotice(message, state) {
-    const notice = byId("auth-notice");
-    notice.textContent = message;
-    notice.dataset.state = state || "info";
-    notice.hidden = false;
-  }
-
-  function cleanCallbackUrl() {
-    window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
-  }
-
-  function publicReturnUrl() {
-    return new URL(window.location.pathname, window.location.origin).toString();
-  }
-
-  function setKickAccount(profile) {
-    const safeProfile = {
-      username: profile.username,
-      profile_picture: typeof profile.profile_picture === "string" && profile.profile_picture.startsWith("https://")
-        ? profile.profile_picture
-        : ""
-    };
-    try {
-      window.sessionStorage.setItem("lilith_kick_profile", JSON.stringify(safeProfile));
-    } catch (error) {
-      console.warn("Could not keep the Kick profile for this tab.");
-    }
-    byId("kick-login").hidden = true;
-    byId("kick-user-summary").hidden = false;
-    setText("kick-user-name", safeProfile.username);
-    const avatar = byId("kick-user-avatar");
-    avatar.onerror = function () {
-      avatar.onerror = null;
-      avatar.src = "./logo.jpg";
-    };
-    avatar.src = safeProfile.profile_picture || "./logo.jpg";
-    byId("member-username").value = safeProfile.username;
-  }
-
-  function clearKickAccount() {
-    try {
-      window.sessionStorage.removeItem("lilith_kick_profile");
-    } catch (error) {
-      console.warn("Could not clear the tab's Kick profile.");
-    }
-    byId("kick-login").hidden = false;
-    byId("kick-user-summary").hidden = true;
-    byId("member-profile-result").hidden = true;
-    setText("kick-user-name", "");
-  }
-
-  function savedKickAccount() {
-    try {
-      const profile = JSON.parse(window.sessionStorage.getItem("lilith_kick_profile") || "null");
-      return profile && typeof profile.username === "string" &&
-        /^[a-zA-Z0-9_]{1,25}$/.test(profile.username)
-        ? profile
-        : null;
-    } catch (error) {
-      return null;
-    }
-  }
-
-  function randomBase64Url(length) {
-    const bytes = new Uint8Array(length);
-    window.crypto.getRandomValues(bytes);
-    let binary = "";
-    bytes.forEach(function (byte) { binary += String.fromCharCode(byte); });
-    return window.btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  }
-
-  async function beginPkceLogin() {
-    if (!window.crypto || !window.crypto.subtle) throw new Error("Secure browser crypto is unavailable.");
-    const redirect = new URL(config.redirectUri);
-    const localRedirect = ["localhost", "127.0.0.1"].includes(redirect.hostname);
-    if ((!localRedirect && redirect.protocol !== "https:") || redirect.origin !== window.location.origin) {
-      throw new Error("The Kick redirect URI must use this site's origin.");
-    }
-    const state = randomBase64Url(32);
-    const verifier = randomBase64Url(48);
-    const digest = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
-    const challengeBytes = new Uint8Array(digest);
-    let binary = "";
-    challengeBytes.forEach(function (byte) { binary += String.fromCharCode(byte); });
-    const codeChallenge = window.btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    window.sessionStorage.setItem("lilith_kick_oauth_state", state);
-    window.sessionStorage.setItem("lilith_kick_oauth_verifier", verifier);
-    const authorize = new URL("https://id.kick.com/oauth/authorize");
-    authorize.searchParams.set("response_type", "code");
-    authorize.searchParams.set("client_id", config.kickClientId);
-    authorize.searchParams.set("redirect_uri", config.redirectUri);
-    authorize.searchParams.set("scope", "user:read");
-    authorize.searchParams.set("state", state);
-    authorize.searchParams.set("code_challenge", codeChallenge);
-    authorize.searchParams.set("code_challenge_method", "S256");
-    window.location.assign(authorize.toString());
-  }
-
-  async function fetchKickProfile(accessToken) {
-    const response = await fetch("https://api.kick.com/public/v1/users", {
-      headers: { Accept: "application/json", Authorization: "Bearer " + accessToken },
-      cache: "no-store"
-    });
-    if (!response.ok) throw new Error("Kick profile lookup failed.");
-    const payload = await response.json();
-    const user = Array.isArray(payload.data) ? payload.data[0] : payload.data;
-    const username = user && (user.username || user.name);
-    if (!user || typeof username !== "string" || !/^[a-zA-Z0-9_]{1,25}$/.test(username.trim())) {
-      throw new Error("Kick returned an invalid profile.");
-    }
-    return {
-      user_id: user.user_id || user.id || null,
-      username: username.trim(),
-      profile_picture: typeof user.profile_picture === "string" && user.profile_picture.startsWith("https://")
-        ? user.profile_picture
-        : ""
-    };
-  }
-
-  async function syncKickProfile(accessToken) {
-    if (!config.oauthEndpoint) return { status: "unavailable" };
-    try {
-      const endpoint = new URL(config.oauthEndpoint);
-      if (endpoint.protocol !== "https:") throw new Error("The OAuth endpoint must use HTTPS.");
-      endpoint.searchParams.set("action", "sync");
-      const response = await fetch(endpoint.toString(), {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + accessToken
-        },
-        body: "{}",
-        cache: "no-store"
-      });
-      if (!response.ok) return { status: "unavailable" };
-      const payload = await response.json();
-      return payload && payload.ok
-        ? { status: payload.sync || "unavailable", botrix: payload.botrix }
-        : { status: "unavailable" };
-    } catch (error) {
-      console.warn("Verified member sync endpoint is unavailable.");
-      return { status: "unavailable" };
-    }
-  }
-
-  function showSyncStatus(status, username) {
-    if (status === "saved") {
-      showAuthNotice("تم تسجيل الدخول باسم " + username + " ومزامنة ملفك بنجاح.", "success");
-    } else if (status === "not_found") {
-      showAuthNotice("تم تسجيل الدخول باسم " + username + "، لكن الاسم غير موجود في قائمة BotRix العامة.", "info");
-    } else if (status === "not_configured") {
-      showAuthNotice("تم تسجيل الدخول، لكن مزامنة Firebase تحتاج إعداد اعتماد الخادم.", "info");
-    } else {
-      showAuthNotice("تم تسجيل الدخول باسم " + username + "؛ المزامنة غير متاحة حالياً.", "info");
-    }
-  }
-
-  async function processKickCallback() {
-    const url = new URL(window.location.href);
-    const auth = url.searchParams.get("auth");
-    if (auth === "success") {
-      const username = url.searchParams.get("username") || "";
-      if (/^[a-zA-Z0-9_]{1,25}$/.test(username)) {
-        const profile = { username: username, profile_picture: "" };
-        setKickAccount(profile);
-        showSyncStatus(url.searchParams.get("sync"), username);
-        cleanCallbackUrl();
-        await lookupMember({ preventDefault: function () {} });
-      } else {
-        showAuthNotice("تعذر استعادة ملف Kick بعد تسجيل الدخول.", "error");
-        cleanCallbackUrl();
-      }
-      return;
-    }
-    if (auth === "logout") {
-      clearKickAccount();
-      showAuthNotice("تم تسجيل الخروج من Kick.", "success");
-      cleanCallbackUrl();
-      return;
-    }
-    if (auth) {
-      const reason = url.searchParams.get("reason");
-      const messages = {
-        config: "تسجيل الدخول غير مهيأ حالياً.",
-        state: "تعذر التحقق من طلب تسجيل الدخول. حاول مرة أخرى.",
-        code: "لم يكتمل رد Kick. حاول تسجيل الدخول مرة أخرى.",
-        token: "تعذر إكمال المصادقة مع Kick.",
-        profile: "تمت المصادقة، لكن تعذر قراءة ملف Kick الشخصي.",
-        kick: "تعذر إكمال تسجيل الدخول مع Kick."
-      };
-      showAuthNotice(
-        auth === "cancelled" ? "تم إلغاء تسجيل الدخول." : messages[reason] || "تعذر إكمال تسجيل الدخول.",
-        auth === "cancelled" ? "info" : "error"
-      );
-      cleanCallbackUrl();
-      return;
-    }
-
-    const oauthError = url.searchParams.get("error");
-    const code = url.searchParams.get("code");
-    if (oauthError) {
-      showAuthNotice(oauthError === "access_denied" ? "تم إلغاء تسجيل الدخول." : "تعذر إكمال تسجيل الدخول.", "error");
-      cleanCallbackUrl();
-      return;
-    }
-    if (!code) {
-      const profile = savedKickAccount();
-      if (profile) setKickAccount(profile);
-      return;
-    }
-
-    const expectedState = window.sessionStorage.getItem("lilith_kick_oauth_state");
-    const verifier = window.sessionStorage.getItem("lilith_kick_oauth_verifier");
-    window.sessionStorage.removeItem("lilith_kick_oauth_state");
-    window.sessionStorage.removeItem("lilith_kick_oauth_verifier");
-    cleanCallbackUrl();
-    if (!expectedState || expectedState !== url.searchParams.get("state") || !verifier) {
-      showAuthNotice("تعذر التحقق من طلب تسجيل الدخول. حاول مرة أخرى.", "error");
-      return;
-    }
-
-    try {
-      const tokenResponse = await fetch("https://id.kick.com/oauth/token", {
-        method: "POST",
-        headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          grant_type: "authorization_code",
-          client_id: config.kickClientId,
-          redirect_uri: config.redirectUri,
-          code: code,
-          code_verifier: verifier
-        }).toString(),
-        cache: "no-store"
-      });
-      const tokenPayload = await tokenResponse.json();
-      if (!tokenResponse.ok || !tokenPayload.access_token) throw new Error("Kick token exchange failed.");
-      const profile = await fetchKickProfile(tokenPayload.access_token);
-      const sync = await syncKickProfile(tokenPayload.access_token);
-      setKickAccount(profile);
-      showSyncStatus(sync.status, profile.username);
-      await lookupMember({ preventDefault: function () {} });
-    } catch (error) {
-      console.error("Kick sign-in failed.");
-      showAuthNotice("تعذر إكمال تسجيل الدخول. تحقق من إعداد OAuth وحاول مرة أخرى.", "error");
-    }
-  }
-
-  async function beginKickLogin() {
-    if (config.kickClientId || config.redirectUri) {
-      if (!config.kickClientId || !config.redirectUri) {
-        showAuthNotice("أكمل إعداد معرّف Kick وعنوان العودة في js/config.js.", "error");
-        return;
-      }
-      try {
-        await beginPkceLogin();
-      } catch (error) {
-        showAuthNotice("تعذر بدء تسجيل الدخول الآمن في هذا المتصفح.", "error");
-      }
-      return;
-    }
-
-    if (!config.oauthEndpoint) {
-      showAuthNotice("تسجيل الدخول عبر Kick غير مهيأ حالياً.", "info");
-      return;
-    }
-    try {
-      const endpoint = new URL(config.oauthEndpoint);
-      if (endpoint.protocol !== "https:") throw new Error("OAuth endpoint must use HTTPS.");
-      endpoint.searchParams.set("action", "login");
-      endpoint.searchParams.set("returnTo", publicReturnUrl());
-      window.location.assign(endpoint.toString());
-    } catch (error) {
-      showAuthNotice("تعذر بدء تسجيل الدخول. تحقق من إعداد نقطة OAuth.", "error");
-    }
-  }
-
-  function logoutKickAccount() {
-    clearKickAccount();
-    if (!config.oauthEndpoint) {
-      showAuthNotice("تم تسجيل الخروج من هذا المتصفح.", "success");
-      return;
-    }
-    try {
-      const endpoint = new URL(config.oauthEndpoint);
-      if (endpoint.protocol !== "https:") throw new Error("OAuth endpoint must use HTTPS.");
-      endpoint.searchParams.set("action", "logout");
-      endpoint.searchParams.set("returnTo", publicReturnUrl());
-      window.location.assign(endpoint.toString());
-    } catch (error) {
-      showAuthNotice("تم تسجيل الخروج من هذا المتصفح.", "success");
-    }
-  }
-
-  async function fetchBotrixLeaderboard() {
-    if (!config.botrixEndpoint) throw new Error("BotRix lookup endpoint is disabled.");
-    const response = await fetch(config.botrixEndpoint, {
-      headers: { Accept: "application/json" },
-      cache: "no-store"
-    });
-    if (!response.ok) throw new Error("BotRix lookup failed (" + response.status + ").");
-    const payload = await response.json();
-    if (payload && payload.ok === false) throw new Error(payload.error || "BotRix lookup failed.");
-    return leaderboardEntries(payload && payload.data !== undefined ? payload.data : payload);
-  }
-
-  function savedMemberEntry(saved) {
-    if (!saved || typeof saved !== "object" || !saved.botrix || typeof saved.botrix !== "object") return null;
-    return Object.assign({ name: saved.username }, saved.botrix);
-  }
-
-  async function lookupMember(event) {
-    event.preventDefault();
-    const input = byId("member-username");
-    const button = byId("member-lookup-button");
-    const username = input.value.trim();
-    const key = username.toLowerCase();
-    const result = byId("member-profile-result");
-    if (!/^[a-zA-Z0-9_]{1,25}$/.test(username)) {
-      result.hidden = true;
-      setMemberStatus("أدخل اسم Kick صالحاً باستخدام الحروف والأرقام والشرطة السفلية فقط.", "error");
-      return;
-    }
-
-    button.disabled = true;
-    result.hidden = true;
-    setMemberStatus("جارٍ البحث في قائمة BotRix العامة…");
-    let memberReference = null;
-    let saved = null;
-    if (database) {
-      try {
-        memberReference = ref("members/" + key);
-        const snapshot = await get(memberReference);
-        saved = snapshot.val();
-      } catch (error) {
-        databaseError("members/" + key, error);
-      }
-      if (memberReference) subscribeMemberProfile(memberReference, key);
-    }
-
-    let entry = null;
-    let source = "BotRix";
-    try {
-      entry = findLeaderboardMember(await fetchBotrixLeaderboard(), username);
-      if (!entry) {
-        setMemberStatus("لم يظهر هذا الاسم في قائمة BotRix العامة.", "error");
-        button.disabled = false;
-        return;
-      }
-    } catch (error) {
-      console.warn("Live BotRix lookup failed; trying saved fallback data.", error);
-      source = "fallback";
-      entry = findLeaderboardMember(leaderboard, username) ||
-        findLeaderboardMember(config.fallbacks.botrix, username) ||
-        findLeaderboardMember(saved ? [savedMemberEntry(saved)] : [], username);
-      if (!entry) {
-        setMemberStatus("تعذر الاتصال بـ BotRix ولم تتوفر بيانات محفوظة لهذا الاسم.", "error");
-        button.disabled = false;
-        return;
-      }
-    }
-
-    const normalizedName = String(entry.name || entry.username || username);
-    const profile = {
-      points: metricValue(entry.points),
-      level: metricValue(entry.level),
-      xp: metricValue(entry.xp),
-      rank: metricValue(entry.rank)
-    };
-    renderMemberProfile(normalizedName, profile);
-
-    if (source === "fallback") {
-      setMemberStatus("تُعرض بيانات محفوظة أو احتياطية؛ لم يتم تحديث Firebase.", "info");
-      button.disabled = false;
-      return;
-    }
-    setMemberStatus("تم العثور على الرصيد. حفظ ملفات الأعضاء متوقف حتى تفعيل تحقق آمن للهوية.", "info");
-    button.disabled = false;
+    container.classList.remove("muted");
+    container.closest(".category-block").hidden = false;
+    updateCompactPanel();
+    container.replaceChildren(fragment);
   }
 
   async function loadLeaderboard() {
+    await loadInfoBaseline();
+    const savedEntries = leaderboardEntries(infoBaseline.leaderboard);
+    if (savedEntries.length) {
+      leaderboard = savedEntries;
+      setText("leaderboard-source", "نسخة محفوظة من info.txt");
+      renderLeaderboard();
+    } else {
+      setText("leaderboard-source", "بيانات المجتمع المحفوظة");
+    }
     if (database) {
-      let reference;
       try {
-        reference = ref("leaderboard");
-        const snapshot = await get(reference);
-        const entries = leaderboardEntries(snapshot.val());
-        if (entries.length) {
+        onValue(ref("leaderboard"), function (snapshot) {
+          const entries = leaderboardEntries(snapshot.val());
+          if (!entries.length) return;
           firebaseLeaderboardLoaded = true;
           leaderboard = entries;
           setText("leaderboard-source", "مباشر من Firebase");
           renderLeaderboard();
-        }
+        }, function (error) {
+          databaseError("leaderboard", error);
+        });
       } catch (error) {
         databaseError("leaderboard", error);
       }
-      if (reference) {
-        try {
-          onValue(reference, function (snapshot) {
-            const entries = leaderboardEntries(snapshot.val());
-            if (!entries.length) return;
-            firebaseLeaderboardLoaded = true;
-            leaderboard = entries;
-            setText("leaderboard-source", "مباشر من Firebase");
-            renderLeaderboard();
-          }, function (error) {
-            databaseError("leaderboard", error);
-          });
-        } catch (error) {
-          databaseError("leaderboard", error);
-        }
-      }
+      subscribeMembers();
     }
 
     try {
       const payload = await fetchResource("botrix");
       const entries = leaderboardEntries(payload.data);
       if (entries.length && !firebaseLeaderboardLoaded) {
+        botrixLeaderboardLoaded = true;
         leaderboard = entries;
         setText("leaderboard-source", "مباشر من BotRix");
         renderLeaderboard();
       }
     } catch (error) {
-      if (!firebaseLeaderboardLoaded) setText("leaderboard-source", "نسخة محفوظة من info.txt");
+      console.warn("Live leaderboard is unavailable; keeping Firebase or info.txt data.", error);
     }
+  }
+
+  function renderResolvedContent() {
+    contentData = Object.assign({}, infoBaseline.content || {}, publicContentData, firebaseContentData);
+    renderMedia(contentData.videos, "videos-list", "لا توجد فيديوهات متاحة حالياً.", "videos");
+    renderMedia(contentData.clips, "clips-list", "لا توجد لقطات متاحة حالياً.", "clips");
+    renderPrediction(contentData.prediction);
+    renderCategories(contentData.categories);
+    renderLeaderboardList(contentData.subscriptions, "subs-list");
+    renderLeaderboardList(contentData.kicks, "kicks-list");
+    if (!firebaseChatLoaded) {
+      chatMessages = normalizeChat(contentData.chat);
+      renderChat();
+    }
+  }
+
+  function applyContent(data, source) {
+    if (!data || typeof data !== "object") return;
+    const target = source === "firebase" ? firebaseContentData : publicContentData;
+    Object.keys(data).forEach(function (key) {
+      const value = data[key];
+      if (value === null || value === undefined) return;
+      if (Array.isArray(value) && !value.length) return;
+      if (typeof value === "object" && !Array.isArray(value) && !Object.keys(value).length) return;
+      target[key] = value;
+    });
+    renderResolvedContent();
+  }
+
+  async function loadPublicContent() {
+    const resources = [
+      ["videos", "videos"],
+      ["clips", "clips"],
+      ["prediction", "prediction"],
+      ["categories", "categories"],
+      ["subscriptions", "subscriptions"],
+      ["kicks", "kicks"]
+    ];
+    await Promise.all(resources.map(async function (resource) {
+      try {
+        const payload = await fetchResource(resource[0]);
+        applyContent({ [resource[1]]: payload.data }, "public");
+      } catch (error) {
+        console.warn("Public " + resource[0] + " data is unavailable; keeping saved data.", error);
+      }
+    }));
+  }
+
+  async function loadContent() {
+    await loadInfoBaseline();
+    renderResolvedContent();
+    if (database) {
+      try {
+        onValue(ref("content"), function (snapshot) {
+          applyContent(snapshot.val(), "firebase");
+        }, function (error) {
+          databaseError("content", error);
+        });
+      } catch (error) {
+        databaseError("content", error);
+      }
+    }
+    loadPublicContent();
   }
 
   async function loadChannel() {
@@ -1132,11 +863,7 @@
       const payload = await fetchResource("channel");
       renderChannel(payload.data);
     } catch (error) {
-      const status = byId("live-status");
-      status.classList.remove("is-live");
-      status.classList.add("is-offline");
-      setText("live-status-text", "تابع حالة البث على قناة Kick");
-      setPlayerStatus("unavailable");
+      console.warn("Live channel data is unavailable; keeping the saved status and artwork.", error);
     }
   }
 
@@ -1145,43 +872,58 @@
       const payload = await fetchResource("discord");
       renderDiscord(payload.data);
     } catch (error) {
-      renderDiscord(config.fallbacks.discord);
+      console.warn("Live Discord data is unavailable; keeping configured community details.", error);
     }
   }
 
   async function loadChat() {
+    if (firebaseChatLoaded) return;
     try {
       const payload = await fetchResource("chat");
-      chatMessages = normalizeChat(payload.data);
-      renderChat();
+      const messages = normalizeChat(payload.data);
+      if (!messages.length) return;
+      applyContent({ chat: payload.data }, "public");
       const now = new Date();
       setText("chat-updated", "آخر تحديث " + now.toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" }) + " · كل 30 ثانية");
     } catch (error) {
-      if (!chatMessages.length) renderChat();
+      console.warn("Live chat history is unavailable; keeping saved messages.", error);
     }
+  }
+
+  async function applyInfoStats() {
+    await loadInfoBaseline();
+    if (firebaseStatsLoaded) applyStats(firebaseStatsData);
+    else if (infoBaseline.stats && typeof infoBaseline.stats === "object") applyStats(infoBaseline.stats);
+    else renderChannel({});
   }
 
   renderSocials();
   renderDiscord(config.fallbacks.discord);
   renderLeaderboard();
+  renderMedia([], "videos-list", "لا توجد فيديوهات متاحة حالياً.");
+  renderMedia([], "clips-list", "لا توجد لقطات متاحة حالياً.");
+  renderPrediction(null);
+  renderCategories([]);
+  renderLeaderboardList([], "subs-list");
+  renderLeaderboardList([], "kicks-list");
+  setText("follower-count", formatNumber(config.channel.followersFallback));
+  setText("viewer-count", formatNumber(config.channel.viewersFallback));
+  setText("live-status-text", "جارٍ التحقق من حالة القناة");
+  setPlayerStatus("checking");
+  renderChat();
   byId("leaderboard-search").addEventListener("input", renderLeaderboard);
   byId("leaderboard-sort").addEventListener("change", renderLeaderboard);
   byId("chat-search").addEventListener("input", renderChat);
-  byId("member-lookup-form").addEventListener("submit", lookupMember);
-  byId("kick-login").addEventListener("click", beginKickLogin);
-  byId("kick-logout").addEventListener("click", logoutKickAccount);
   subscribeCommunityStats();
+  subscribeChat();
   loadLeaderboard();
+  loadContent();
+  applyInfoStats();
   loadChannel();
   loadDiscord();
   loadChat();
-  renderMedia("videos", "videos-list", "لا توجد فيديوهات متاحة حالياً.");
-  renderMedia("clips", "clips-list", "لا توجد لقطات متاحة حالياً.");
-  renderPrediction();
-  renderCategories();
-  renderLeaderboardList("subscriptions", "subs-list");
-  renderLeaderboardList("kicks", "kicks-list");
-  window.setInterval(loadChat, 30000);
   window.setInterval(loadChannel, 120000);
-  processKickCallback();
+  window.setInterval(loadChat, 30000);
+  window.setInterval(loadDiscord, 300000);
+  window.setInterval(loadPublicContent, 300000);
 }());
