@@ -19,8 +19,8 @@ a{color:inherit;text-decoration:none}
 button,input,select{font:inherit}
 
 /* خلفية background.jpg مع طبقة تظليل وتوهج متناسقة */
-.custom-bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none;background-color:#100b12;background-image:url('./background.jpg');background-size:cover;background-position:center top;background-repeat:no-repeat;opacity:.52;filter:saturate(1.12) contrast(1.04)}
-.atmosphere{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(45,16,38,.58),rgba(16,11,18,.78) 62%),linear-gradient(180deg,rgba(16,11,18,.68) 0%,rgba(16,12,19,.82) 52%,rgba(13,16,16,.90) 100%)}
+.custom-bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none;background-color:#100b12;background-image:url('./background.jpg');background-size:cover;background-position:center top;background-repeat:no-repeat;opacity:.80;filter:saturate(1.12) contrast(1.04)}
+.atmosphere{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(45,16,38,.58),rgba(16,11,18,.45) 62%),linear-gradient(180deg,rgba(16,11,18,.35) 0%,rgba(16,12,19,.82) 52%,rgba(13,16,16,.90) 100%)}
 .atmosphere:before,.atmosphere:after{position:absolute;inset:-25%;content:"";pointer-events:none}
 .atmosphere:before{background:radial-gradient(ellipse at 24% 31%,#ff1c9028,transparent 26%),radial-gradient(ellipse at 78% 45%,#53fc1815,transparent 24%),radial-gradient(ellipse at 58% 83%,#7455ff19,transparent 28%);filter:blur(34px);animation:atmosphere-drift 24s ease-in-out infinite alternate}
 .atmosphere:after{inset:0;background-image:radial-gradient(#ffe5f612 .7px,transparent .7px);background-size:27px 27px;mask-image:linear-gradient(180deg,#000 0%,transparent 86%);opacity:.42}
