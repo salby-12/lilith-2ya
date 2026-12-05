@@ -16,6 +16,10 @@
   let contentData = {};
   let publicContentData = {};
   let firebaseContentData = {};
+  const leaderboardSortKeys = ["xp", "points", "watchtime", "level"];
+  const RANK_HISTORY_KEY = "lilith_2ya_rank_history";
+  let rankHistory = readRankHistory();
+  let rankMovements = {};
 
   function initializeRealtimeDatabase() {
     if (!window.validateFirebaseConfig(firebaseConfig)) {
@@ -71,6 +75,59 @@
       if (value !== undefined && value !== null && value !== "") return value;
     }
     return null;
+  }
+
+  function readRankHistory() {
+    try {
+      const saved = window.sessionStorage.getItem(RANK_HISTORY_KEY);
+      const parsed = saved ? JSON.parse(saved) : {};
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch (error) {
+      console.warn("Could not read the previous leaderboard ranks.", error);
+      return {};
+    }
+  }
+
+  function sortedLeaderboard(entries, sortKey) {
+    return entries.slice().sort(function (left, right) {
+      const difference = (Number(right[sortKey]) || 0) - (Number(left[sortKey]) || 0);
+      return difference || String(left.name || "").localeCompare(String(right.name || ""));
+    });
+  }
+
+  function setLeaderboard(entries) {
+    leaderboard = entries;
+    const nextHistory = {};
+    const nextMovements = {};
+    leaderboardSortKeys.forEach(function (sortKey) {
+      const ranked = sortedLeaderboard(entries, sortKey);
+      const previous = rankHistory[sortKey] || {};
+      const current = {};
+      ranked.forEach(function (entry, index) {
+        const key = String(entry.name || "").trim().toLowerCase();
+        if (!key) return;
+        const currentRank = index + 1;
+        current[key] = currentRank;
+        const previousRank = Number(previous[key]);
+        if (Number.isFinite(previousRank) && previousRank !== currentRank) {
+          if (!nextMovements[sortKey]) nextMovements[sortKey] = {};
+          nextMovements[sortKey][key] = {
+            direction: currentRank < previousRank ? "up" : "down",
+            distance: Math.abs(previousRank - currentRank),
+            previousRank: previousRank,
+            currentRank: currentRank
+          };
+        }
+      });
+      nextHistory[sortKey] = current;
+    });
+    rankHistory = nextHistory;
+    rankMovements = nextMovements;
+    try {
+      window.sessionStorage.setItem(RANK_HISTORY_KEY, JSON.stringify(rankHistory));
+    } catch (error) {
+      console.warn("Could not save the current leaderboard ranks for this session.", error);
+    }
   }
 
   function asList(data, depth) {
@@ -301,6 +358,7 @@
         setText("chat-updated", "مباشر من Firebase");
       }, function (error) {
         databaseError("chat", error);
+        setText("chat-updated", "تعذّر الاتصال بـ Firebase · إعادة المحاولة");
       });
     } catch (error) {
       databaseError("chat", error);
@@ -319,7 +377,7 @@
           return Object.assign({ name: member.username || key }, member.botrix);
         }).filter(Boolean);
         if (!entries.length || firebaseLeaderboardLoaded || botrixLeaderboardLoaded) return;
-        leaderboard = entries;
+        setLeaderboard(entries);
         setText("leaderboard-source", "أعضاء موثقون من Firebase");
         renderLeaderboard();
       }, function (error) {
@@ -394,9 +452,10 @@
   function renderLeaderboard() {
     const query = byId("leaderboard-search").value.trim().toLowerCase();
     const sortKey = byId("leaderboard-sort").value;
-    const sorted = leaderboard.filter(function (entry) {
+    const ranked = sortedLeaderboard(leaderboard, sortKey);
+    const sorted = ranked.filter(function (entry) {
       return String(entry.name || "").toLowerCase().includes(query);
-    }).sort(function (left, right) { return (Number(right[sortKey]) || 0) - (Number(left[sortKey]) || 0); });
+    });
     setText("leaderboard-count", formatNumber(sorted.length) + " عضو");
     const body = byId("leaderboard-body");
     if (!sorted.length) {
@@ -410,11 +469,15 @@
       return;
     }
     const fragment = document.createDocumentFragment();
-    sorted.forEach(function (entry, index) {
+    sorted.forEach(function (entry) {
+      const nameKey = String(entry.name || "").trim().toLowerCase();
+      const currentRank = ranked.indexOf(entry) + 1;
+      const movement = rankMovements[sortKey] && rankMovements[sortKey][nameKey];
       const row = document.createElement("tr");
-      row.style.animationDelay = Math.min(index, 12) * 30 + "ms";
+      row.style.animationDelay = Math.min(currentRank - 1, 12) * 30 + "ms";
+      if (movement) row.classList.add("rank-moved-" + movement.direction);
       const values = [
-        { className: "", value: String(index + 1), rank: true },
+        { className: "rank-cell", value: String(currentRank), rank: true },
         { className: "user-cell", value: entry.name || "مشاهد" },
         { className: "", value: formatNumber(entry.level) },
         { className: "", value: formatNumber(entry.points) },
@@ -425,17 +488,32 @@
         const cell = document.createElement("td");
         cell.className = item.className;
         if (item.rank) {
+          const rankContent = document.createElement("span");
+          rankContent.className = "rank-cell-content";
           const rank = document.createElement("span");
-          rank.className = "rank" + (index < 3 ? " top-" + ["one", "two", "three"][index] : "");
+          rank.className = "rank" + (currentRank <= 3 ? " top-" + ["one", "two", "three"][currentRank - 1] : "");
           rank.textContent = item.value;
-          cell.appendChild(rank);
+          rankContent.appendChild(rank);
+          if (movement) {
+            const indicator = document.createElement("span");
+            indicator.className = "rank-change rank-change-" + movement.direction;
+            indicator.textContent = String(movement.distance) + (movement.direction === "up" ? "↑" : "↓");
+            indicator.setAttribute("aria-label", (movement.direction === "up" ? "صعود" : "تراجع") + " من المركز " + movement.previousRank + " إلى " + movement.currentRank);
+            indicator.title = "المركز السابق: " + movement.previousRank + " — الحالي: " + movement.currentRank;
+            rankContent.appendChild(indicator);
+          }
+          cell.appendChild(rankContent);
         } else if (cellIndex === 1) {
+          const userContent = document.createElement("span");
+          userContent.className = "user-cell-content";
           const avatar = document.createElement("span");
           avatar.className = "user-avatar";
           avatar.textContent = String(item.value).slice(0, 1).toUpperCase();
           const name = document.createElement("span");
+          name.className = "leaderboard-username";
           name.textContent = item.value;
-          cell.append(avatar, name);
+          userContent.append(avatar, name);
+          cell.appendChild(userContent);
         } else if (cellIndex === 2) {
           const level = document.createElement("span");
           level.className = "level-chip";
@@ -520,7 +598,9 @@
     if (!messages.length) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
-      empty.textContent = chatMessages.length ? "لا توجد رسائل مطابقة." : "سجل الشات غير متاح حالياً. يمكنك فتح الشات المباشر على Kick.";
+      empty.textContent = chatMessages.length
+        ? "لا توجد رسائل مطابقة."
+        : "لا توجد رسائل حديثة للعرض حالياً — يتم تحديث الشات تلقائياً.";
       feed.replaceChildren(empty);
       return;
     }
@@ -652,16 +732,50 @@
     }
     const fragment = document.createDocumentFragment();
     list.forEach(function (item, index) {
-        const row = document.createElement("div");
-        row.className = "mini-row";
-        const name = document.createElement("span");
-        name.className = "mini-row-name";
-        name.textContent = (index + 1) + ". " + firstDefined(item.username, item.name, item.user && item.user.username, "مشاهد");
-        const value = document.createElement("span");
-        value.className = "mini-row-value";
-        value.textContent = formatNumber(firstDefined(item.amount, item.quantity, item.total, item.count, item.kicks, item.value));
-        row.append(name, value);
-        fragment.appendChild(row);
+      const row = document.createElement("div");
+      row.className = "mini-row";
+      const person = document.createElement("div");
+      person.className = "mini-row-person";
+      const username = String(firstDefined(item.username, item.name, item.user && item.user.username, "مشاهد"));
+      const rank = document.createElement("span");
+      rank.className = "mini-row-rank";
+      rank.textContent = String(index + 1);
+      const avatar = document.createElement("span");
+      avatar.className = "mini-avatar";
+      const initials = document.createElement("span");
+      initials.textContent = username.slice(0, 1).toUpperCase();
+      avatar.appendChild(initials);
+      const imageValue = firstDefined(
+        item.profile_picture,
+        item.profile_pic,
+        item.avatar_url,
+        item.avatar,
+        item.user && item.user.profile_picture,
+        item.user && item.user.profile_pic,
+        item.user && item.user.avatar
+      );
+      const imageUrl = typeof imageValue === "string"
+        ? imageValue
+        : firstDefined(imageValue && imageValue.src, imageValue && imageValue.url);
+      if (typeof imageUrl === "string" && imageUrl.startsWith("https://")) {
+        const image = document.createElement("img");
+        image.src = imageUrl;
+        image.alt = "";
+        image.loading = "lazy";
+        image.decoding = "async";
+        image.onload = function () { initials.hidden = true; };
+        image.onerror = function () { image.remove(); };
+        avatar.appendChild(image);
+      }
+      const name = document.createElement("span");
+      name.className = "mini-row-name";
+      name.textContent = username;
+      person.append(rank, avatar, name);
+      const value = document.createElement("span");
+      value.className = "mini-row-value";
+      value.textContent = formatNumber(firstDefined(item.amount, item.quantity, item.total, item.count, item.kicks, item.value));
+      row.append(person, value);
+      fragment.appendChild(row);
     });
     board.hidden = false;
     updateCommunityLeaderboards();
@@ -757,11 +871,11 @@
     await loadInfoBaseline();
     const savedEntries = leaderboardEntries(infoBaseline.leaderboard);
     if (savedEntries.length) {
-      leaderboard = savedEntries;
-      setText("leaderboard-source", "نسخة محفوظة من info.txt");
+      setLeaderboard(savedEntries);
+      setText("leaderboard-source", "بيانات المجتمع");
       renderLeaderboard();
     } else {
-      setText("leaderboard-source", "بيانات المجتمع المحفوظة");
+      setText("leaderboard-source", "بيانات المجتمع");
     }
     if (database) {
       try {
@@ -769,7 +883,7 @@
           const entries = leaderboardEntries(snapshot.val());
           if (!entries.length) return;
           firebaseLeaderboardLoaded = true;
-          leaderboard = entries;
+          setLeaderboard(entries);
           setText("leaderboard-source", "مباشر من Firebase");
           renderLeaderboard();
         }, function (error) {
@@ -786,7 +900,7 @@
       const entries = leaderboardEntries(payload.data);
       if (entries.length && !firebaseLeaderboardLoaded) {
         botrixLeaderboardLoaded = true;
-        leaderboard = entries;
+        setLeaderboard(entries);
         setText("leaderboard-source", "مباشر من BotRix");
         renderLeaderboard();
       }
@@ -881,12 +995,13 @@
     try {
       const payload = await fetchResource("chat");
       const messages = normalizeChat(payload.data);
-      if (!messages.length) return;
-      applyContent({ chat: payload.data }, "public");
       const now = new Date();
       setText("chat-updated", "آخر تحديث " + now.toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" }) + " · كل 30 ثانية");
+      if (!messages.length) return;
+      applyContent({ chat: payload.data }, "public");
     } catch (error) {
       console.warn("Live chat history is unavailable; keeping saved messages.", error);
+      setText("chat-updated", "تعذّر تحديث الرسائل · إعادة المحاولة بعد 30 ثانية");
     }
   }
 
