@@ -2,8 +2,8 @@
   "stats": {
     "discord": {
       "name": "Lilith_2ya",
-      "members": 447,
-      "online": 19,
+      "members": 453,
+      "online": 26,
       "games": [
         "Among Us",
         "VALORANT",
@@ -11,9 +11,9 @@
       ]
     },
     "channel": {
-      "followers_count": 3226,
+      "followers_count": 3234,
       "banner_image": {
-        "src": "https://files.kick.com/images/channel/63886995/banner_image/conversion/9bd49207-1b43-4e84-84cf-0afa6d609f24-fullsize.jpg"
+        "src": "./officiel kick.png"
       },
       "livestream": {
         "is_live": false,
@@ -23,192 +23,253 @@
   },
   "leaderboard": [
     {
-      "level": 22,
-      "watchtime": 7730,
-      "xp": 49990,
-      "points": 7730,
-      "name": "BG_Mehdiiix"
+      "name": "BG_Mehdiiix",
+      "level": 23,
+      "points": 7920,
+      "xp": 53100,
+      "watchtime": 7920
     },
     {
+      "name": "walid_el_05",
       "level": 21,
-      "watchtime": 7290,
-      "xp": 45130,
-      "points": 7290,
-      "name": "walid_el_05"
+      "points": 7530,
+      "xp": 48200,
+      "watchtime": 7530
     },
     {
+      "name": "Wa_malak18",
       "level": 19,
-      "watchtime": 2740,
-      "xp": 36100,
-      "points": 2740,
-      "name": "Wa_malak18"
+      "points": 2965,
+      "xp": 39810,
+      "watchtime": 2965
     },
     {
+      "name": "red02",
       "level": 17,
-      "watchtime": 6670,
-      "xp": 31070,
-      "points": 6670,
-      "name": "red02"
+      "points": 6925,
+      "xp": 31620,
+      "watchtime": 6925
     },
     {
-      "level": 14,
-      "watchtime": 4845,
-      "xp": 19770,
-      "points": 4845,
-      "name": "HSRAYAN99"
+      "name": "HSRAYAN99",
+      "level": 15,
+      "points": 5070,
+      "xp": 23130,
+      "watchtime": 5070
     },
     {
+      "name": "hamzaxchliha",
       "level": 13,
-      "watchtime": 2590,
-      "xp": 17020,
-      "points": 2590,
-      "name": "hamzaxchliha"
+      "points": 2755,
+      "xp": 17460,
+      "watchtime": 2755
     },
     {
+      "name": "Salby_12",
+      "level": 12,
+      "points": 1765,
+      "xp": 14740,
+      "watchtime": 1765
+    },
+    {
+      "name": "YOUNESSDD",
       "level": 11,
-      "watchtime": 1570,
-      "xp": 13310,
-      "points": 1570,
-      "name": "Salby_12"
+      "points": 4070,
+      "xp": 12310,
+      "watchtime": 4070
     },
     {
-      "level": 10,
-      "watchtime": 3935,
-      "xp": 11440,
-      "points": 3935,
-      "name": "YOUNESSDD"
+      "name": "INOX99",
+      "level": 9,
+      "points": 1255,
+      "xp": 8950,
+      "watchtime": 1255,
+      "rankMovement": {
+        "direction": "up",
+        "distance": 3
+      }
     },
     {
+      "name": "rivox00",
       "level": 8,
-      "watchtime": 2590,
-      "xp": 7190,
       "points": 2590,
-      "name": "rivox00"
+      "xp": 7190,
+      "watchtime": 2590,
+      "rankMovement": {
+        "direction": "down",
+        "distance": 1
+      }
     },
     {
+      "name": "EGMomow",
       "level": 8,
-      "watchtime": 1665,
-      "xp": 6790,
-      "points": 1665,
-      "name": "EGMomow"
+      "points": 1720,
+      "xp": 7160,
+      "watchtime": 1720,
+      "rankMovement": {
+        "direction": "down",
+        "distance": 1
+      }
     },
     {
+      "name": "M4JIID",
       "level": 7,
-      "watchtime": 1610,
-      "xp": 5450,
       "points": 1610,
-      "name": "M4JIID"
+      "xp": 5450,
+      "watchtime": 1610,
+      "rankMovement": {
+        "direction": "down",
+        "distance": 1
+      }
     },
     {
-      "level": 7,
-      "watchtime": 1035,
-      "xp": 5310,
-      "points": 1035,
-      "name": "INOX99"
-    },
-    {
+      "name": "Badggirl",
       "level": 6,
-      "watchtime": 1010,
-      "xp": 4420,
-      "points": 1010,
-      "name": "C4_Sa4vd"
+      "points": 400,
+      "xp": 4880,
+      "watchtime": 400
     },
     {
+      "name": "C4_Sa4vd",
       "level": 6,
-      "watchtime": 715,
+      "points": 1070,
+      "xp": 4740,
+      "watchtime": 1070,
+      "rankMovement": {
+        "direction": "down",
+        "distance": 1
+      }
+    },
+    {
+      "name": "GAS3OS",
+      "level": 6,
+      "points": 715,
       "xp": 3730,
-      "points": 3730,
-      "name": "GAS3OS"
+      "watchtime": 715,
+      "rankMovement": {
+        "direction": "down",
+        "distance": 1
+      }
     },
     {
-      "level": 5,
-      "watchtime": 680,
-      "xp": 3300,
-      "points": 680,
-      "name": "Apollo_lm"
+      "name": "Tajeddinee07",
+      "level": 6,
+      "points": 940,
+      "xp": 3710,
+      "watchtime": 940,
+      "rankMovement": {
+        "direction": "up",
+        "distance": 1
+      }
     },
     {
+      "name": "Apollo_lm",
       "level": 5,
-      "watchtime": 9280,
-      "xp": 3170,
-      "points": 9280,
-      "name": "Frank_De_Santa"
+      "points": 765,
+      "xp": 3460,
+      "watchtime": 765,
+      "rankMovement": {
+        "direction": "down",
+        "distance": 2
+      }
     },
     {
+      "name": "Frank_De_Santa",
       "level": 5,
-      "watchtime": 825,
-      "xp": 3060,
-      "points": 825,
-      "name": "Tajeddinee07"
+      "points": 9305,
+      "xp": 3270,
+      "watchtime": 9305,
+      "rankMovement": {
+        "direction": "down",
+        "distance": 2
+      }
     },
     {
+      "name": "adnane1478",
       "level": 5,
-      "watchtime": 330,
-      "xp": 3040,
       "points": 330,
-      "name": "adnane1478"
+      "xp": 3040,
+      "watchtime": 330,
+      "rankMovement": {
+        "direction": "down",
+        "distance": 1
+      }
     },
     {
+      "name": "Y4ROSL4V",
       "level": 4,
-      "watchtime": 540,
-      "xp": 1910,
-      "points": 1910,
-      "name": "Ayoubhamham"
-    },
-    {
-      "level": 4,
-      "watchtime": 375,
-      "xp": 1880,
-      "points": 1880,
-      "name": "wissamxtn"
+      "points": 245,
+      "xp": 2160,
+      "watchtime": 245
     }
   ],
   "content": {
     "videos": [
       {
         "id": "01a242a5-44a8-730f-a2aa-7cf5816712af",
-        "title": "FRIDAY NIGHTTTT AJIW AJIW NDWIW, GTA 6",
+        "title": "FRIDAY NIGHTTTT AJIW AJIW NDWIW , GTA 6",
         "thumbnail": {
           "src": "https://web.kick.com/api/v1/channels/63886995/thumbnail.jpeg"
         },
-        "viewer_count": 145
+        "url": "https://kick.com/lilith_2ya/videos",
+        "views": 807
       },
       {
         "id": "01a23d49-ea40-7301-8f67-ba12b1275ca7",
-        "title": "HAYA JAAAAAAAAT, LETS TALK OU MORAHA N9SSRO GTA 6",
+        "title": "HAYA JAAAAAAAAT , LETS TALK OU MORAHA N9SSRO GTA 6",
         "thumbnail_url": "https://web.kick.com/api/v1/videos/01a23d49-ea40-7301-8f67-ba12b1275ca7/thumbnails/6108000.jpeg",
-        "viewer_count": 560
+        "url": "https://kick.com/lilith_2ya/videos",
+        "views": 598
       },
       {
-        "id": "01a232f9-84d8-7bee-8d70-f72c82781be0",
-        "title": "Just Chatting",
-        "viewer_count": 0
+        "title": "MISS U GUYS , AJI N9SSROOOO UNDHKOOO , GTA 6 MODE LUCIA ONN",
+        "thumbnail_url": "https://files.kick.com/images/channel/63886995/banner_image/conversion/9bd49207-1b43-4e84-84cf-0afa6d609f24-fullsize.jpg",
+        "url": "https://kick.com/lilith_2ya/videos",
+        "views": 672
+      },
+      {
+        "title": "LETS TAAALK ; GTA 6 LUCIAAA AGAAAIN",
+        "thumbnail_url": "https://files.kick.com/images/channel/63886995/banner_image/conversion/9bd49207-1b43-4e84-84cf-0afa6d609f24-fullsize.jpg",
+        "url": "https://kick.com/lilith_2ya/videos",
+        "views": 750
       }
     ],
     "clips": [
       {
         "id": "clip_01KKW6DAEE4T2Q6A6CB5K5HNGM",
-        "title": "??????",
+        "title": "😂😂😂",
         "thumbnail_url": "https://clips.kick.com/clips/23/clip_01KKW6DAEE4T2Q6A6CB5K5HNGM/thumbnail.webp",
-        "views_count": 847
+        "url": "https://kick.com/lilith_2ya/clips",
+        "views_count": 849
       },
       {
         "id": "clip_01KKW7C3K1T1PWMWHHW9AX2J4G",
         "title": "active wld chinwya",
         "thumbnail_url": "https://clips.kick.com/clips/b9/clip_01KKW7C3K1T1PWMWHHW9AX2J4G/thumbnail.webp",
-        "views_count": 545
+        "url": "https://kick.com/lilith_2ya/clips",
+        "views_count": 548
+      },
+      {
+        "title": "chieft lmlah fooffofo",
+        "url": "https://kick.com/lilith_2ya/clips",
+        "views_count": 335
+      },
+      {
+        "title": "nadryat bach kths wnta hak 😂😂",
+        "url": "https://kick.com/lilith_2ya/clips",
+        "views_count": 244
       }
     ],
     "prediction": {
-      "title": "DRR AYCHDOHA POLIS",
+      "title": "DRR AYCHDOHA POLIS 🚓🚓",
       "outcomes": [
         {
-          "title": "AH",
-          "total_vote_amount": 3820
+          "title": "AH 😂✔",
+          "total_vote_amount": 2
         },
         {
-          "title": "LA",
-          "total_vote_amount": 50
+          "title": "LA😂❌",
+          "total_vote_amount": 2
         }
       ],
       "state": "CANCELLED"
@@ -216,7 +277,10 @@
     "categories": [
       "Just Chatting",
       "Grand Theft Auto VI (GTA)",
-      "Grand Theft Auto V (GTA)"
+      "Grand Theft Auto V (GTA)",
+      "Reaction",
+      "Gartic Phone",
+      "Don't Scream Together"
     ],
     "subscriptions": [
       {
@@ -262,7 +326,223 @@
         "quantity": 1
       }
     ],
-    "chat": []
+    "chat": [
+      {
+        "username": "BotRix",
+        "time": "2026-12-04T16:27:00+01:00",
+        "text": "شكراً على المتابعة @ufwyfqbb!"
+      },
+      {
+        "username": "BotRix",
+        "time": "2026-12-04T16:18:00+01:00",
+        "text": "شكراً على المتابعة @ANINOXX!"
+      },
+      {
+        "username": "walid_el_05",
+        "time": "2026-12-04T16:09:00+01:00",
+        "text": "atl9ayh aslan f ds dyal aya"
+      },
+      {
+        "username": "Badggirl",
+        "time": "2026-12-04T16:07:00+01:00",
+        "text": "give me yours"
+      },
+      {
+        "username": "walid_el_05",
+        "time": "2026-12-04T16:06:00+01:00",
+        "text": "yalah bslama 3likom"
+      },
+      {
+        "username": "Salby_12",
+        "time": "2026-12-04T16:06:00+01:00",
+        "text": "bye bye"
+      },
+      {
+        "username": "HSRAYAN99",
+        "time": "2026-12-04T16:06:00+01:00",
+        "text": "wwwwwwwwww stremmmmmmm"
+      }
+    ]
   },
-  "updatedAt": "2026-12-04"
+  "updatedAt": "2026-12-04",
+  "emotes": {
+    "emotes": [
+      {
+        "id": 6422567,
+        "name": "elenaeyaawili",
+        "subscribers_only": false,
+        "image": "https://files.kick.com/emotes/6422567/fullsize"
+      },
+      {
+        "id": 6422446,
+        "name": "elenaeyacry",
+        "subscribers_only": false,
+        "image": "https://files.kick.com/emotes/6422446/fullsize"
+      },
+      {
+        "id": 6422596,
+        "name": "elenaeyagolwlah",
+        "subscribers_only": false,
+        "image": "https://files.kick.com/emotes/6422596/fullsize"
+      },
+      {
+        "id": 6422582,
+        "name": "elenaeyalove",
+        "subscribers_only": false,
+        "image": "https://files.kick.com/emotes/6422582/fullsize"
+      },
+      {
+        "id": 6422587,
+        "name": "elenaeyamuah",
+        "subscribers_only": false,
+        "image": "https://files.kick.com/emotes/6422587/fullsize"
+      },
+      {
+        "id": 6422575,
+        "name": "elenaeyasus",
+        "subscribers_only": false,
+        "image": "https://files.kick.com/emotes/6422575/fullsize"
+      },
+      {
+        "id": 6422578,
+        "name": "elenaeyawhat",
+        "subscribers_only": false,
+        "image": "https://files.kick.com/emotes/6422578/fullsize"
+      },
+      {
+        "id": 6422576,
+        "name": "elenaeyawtf",
+        "subscribers_only": false,
+        "image": "https://files.kick.com/emotes/6422576/fullsize"
+      },
+      {
+        "id": 6422593,
+        "name": "elenaeyaawiliiii",
+        "subscribers_only": true,
+        "image": "https://files.kick.com/emotes/6422593/fullsize"
+      },
+      {
+        "id": 6422601,
+        "name": "elenaeyacutie",
+        "subscribers_only": true,
+        "image": "https://files.kick.com/emotes/6422601/fullsize"
+      },
+      {
+        "id": 6422590,
+        "name": "elenaeyahihi",
+        "subscribers_only": true,
+        "image": "https://files.kick.com/emotes/6422590/fullsize"
+      },
+      {
+        "id": 6422579,
+        "name": "elenaeyahmmm",
+        "subscribers_only": true,
+        "image": "https://files.kick.com/emotes/6422579/fullsize"
+      },
+      {
+        "id": 6422585,
+        "name": "elenaeyahuh",
+        "subscribers_only": true,
+        "image": "https://files.kick.com/emotes/6422585/fullsize"
+      },
+      {
+        "id": 6422574,
+        "name": "elenaeyamagirl",
+        "subscribers_only": true,
+        "image": "https://files.kick.com/emotes/6422574/fullsize"
+      },
+      {
+        "id": 6422588,
+        "name": "elenaeyameaw",
+        "subscribers_only": true,
+        "image": "https://files.kick.com/emotes/6422588/fullsize"
+      },
+      {
+        "id": 6422598,
+        "name": "elenaeyawiliiii",
+        "subscribers_only": true,
+        "image": "https://files.kick.com/emotes/6422598/fullsize"
+      },
+      {
+        "id": 6422580,
+        "name": "elenaeyayak",
+        "subscribers_only": true,
+        "image": "https://files.kick.com/emotes/6422580/fullsize"
+      },
+      {
+        "id": 6422589,
+        "name": "elenaeyayak2",
+        "subscribers_only": true,
+        "image": "https://files.kick.com/emotes/6422589/fullsize"
+      }
+    ],
+    "badges": [
+      {
+        "id": 1200526,
+        "months": 1,
+        "label": "1 month",
+        "image": "https://files.kick.com/channel_subscriber_badges/1200526/conversion/original-fullsize.png"
+      },
+      {
+        "id": 1200592,
+        "months": 2,
+        "label": "2 months",
+        "image": "https://files.kick.com/channel_subscriber_badges/1200592/conversion/original-fullsize.png"
+      },
+      {
+        "id": 1200593,
+        "months": 3,
+        "label": "3 months",
+        "image": "https://files.kick.com/channel_subscriber_badges/1200593/conversion/original-fullsize.png"
+      },
+      {
+        "id": 1200604,
+        "months": 6,
+        "label": "6 months",
+        "image": "https://files.kick.com/channel_subscriber_badges/1200604/conversion/original-fullsize.png"
+      },
+      {
+        "id": 1200607,
+        "months": 9,
+        "label": "9 months",
+        "image": "https://files.kick.com/channel_subscriber_badges/1200607/conversion/original-fullsize.png"
+      },
+      {
+        "id": 1200613,
+        "months": 12,
+        "label": "1 year",
+        "image": "https://files.kick.com/channel_subscriber_badges/1200613/conversion/original-fullsize.png"
+      },
+      {
+        "id": 1200616,
+        "months": 18,
+        "label": "1.5 years",
+        "image": "https://files.kick.com/channel_subscriber_badges/1200616/conversion/original-fullsize.png"
+      },
+      {
+        "id": 1200617,
+        "months": 24,
+        "label": "2 years",
+        "image": "https://files.kick.com/channel_subscriber_badges/1200617/conversion/original-fullsize.png"
+      },
+      {
+        "id": 1200619,
+        "months": 30,
+        "label": "2.5 years",
+        "image": "https://files.kick.com/channel_subscriber_badges/1200619/conversion/original-fullsize.png"
+      },
+      {
+        "id": 1200620,
+        "months": 36,
+        "label": "3 years",
+        "image": "https://files.kick.com/channel_subscriber_badges/1200620/conversion/original-fullsize.png"
+      },
+      {
+        "id": 1200621,
+        "months": 42,
+        "label": "3.5 years",
+        "image": "https://files.kick.com/channel_subscriber_badges/1200621/conversion/original-fullsize.png"
+      }
+    ]
+  }
 }

@@ -11,7 +11,9 @@
   let firebaseLeaderboardLoaded = false;
   let botrixLeaderboardLoaded = false;
   let firebaseChatLoaded = false;
-  let infoBaseline = {};
+  let infoBaseline = window.LILITH_INFO_FALLBACK && typeof window.LILITH_INFO_FALLBACK === "object"
+    ? window.LILITH_INFO_FALLBACK
+    : {};
   let infoBaselinePromise = null;
   let contentData = {};
   let publicContentData = {};
@@ -57,6 +59,145 @@
 
   function byId(id) {
     return document.getElementById(id);
+  }
+
+  function initSakuraCanvas() {
+    const canvas = byId("sakura-canvas");
+    if (!canvas) return;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let width = 0;
+    let height = 0;
+    let particles = [];
+    let pointer = { x: -1000, y: -1000 };
+    let frame = 0;
+
+    function resize() {
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const count = width < 640 ? 24 : 52;
+      particles = Array.from({ length: count }, function (_, index) {
+        return {
+          sparkle: index % 5 === 0,
+          x: Math.random() * width,
+          y: Math.random() * height,
+          size: index % 5 === 0 ? Math.random() * 1.5 + 1 : Math.random() * 4 + 3,
+          speed: Math.random() * 0.55 + 0.3,
+          drift: (Math.random() - 0.5) * 0.35,
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.012,
+          alpha: Math.random() * 0.4 + 0.18
+        };
+      });
+      if (motionPreference.matches) context.clearRect(0, 0, width, height);
+    }
+
+    function animate() {
+      frame = 0;
+      if (motionPreference.matches || document.hidden) return;
+      context.clearRect(0, 0, width, height);
+      particles.forEach(function (particle) {
+        particle.y += particle.speed;
+        particle.x += particle.drift + Math.sin(particle.angle) * 0.16;
+        particle.angle += particle.spin;
+
+        const deltaX = particle.x - pointer.x;
+        const deltaY = particle.y - pointer.y;
+        const distanceSquared = deltaX * deltaX + deltaY * deltaY;
+        if (distanceSquared < 8100 && distanceSquared > 0) {
+          const distance = Math.sqrt(distanceSquared);
+          particle.x += deltaX / distance;
+          particle.y += deltaY / distance;
+        }
+
+        if (particle.y > height + 12) {
+          particle.y = -12;
+          particle.x = Math.random() * width;
+        }
+        if (particle.x > width + 12) particle.x = -12;
+        if (particle.x < -12) particle.x = width + 12;
+
+        context.globalAlpha = particle.alpha;
+        context.fillStyle = particle.sparkle ? "#ffd9ec" : (particle.angle % 2 < 1 ? "#ff79b9" : "#ffb0d2");
+        context.beginPath();
+        if (particle.sparkle) {
+          context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+        } else {
+          context.save();
+          context.translate(particle.x, particle.y);
+          context.rotate(particle.angle);
+          context.moveTo(0, -particle.size);
+          context.bezierCurveTo(particle.size, -particle.size, particle.size, particle.size, 0, particle.size * 1.2);
+          context.bezierCurveTo(-particle.size, particle.size, -particle.size, -particle.size, 0, -particle.size);
+          context.restore();
+        }
+        context.fill();
+      });
+      context.globalAlpha = 1;
+      frame = window.requestAnimationFrame(animate);
+    }
+
+    function stop() {
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = 0;
+      context.clearRect(0, 0, width, height);
+    }
+
+    function start() {
+      if (!motionPreference.matches && !document.hidden && !frame) {
+        frame = window.requestAnimationFrame(animate);
+      }
+    }
+
+    window.addEventListener("resize", resize, { passive: true });
+    window.addEventListener("pointermove", function (event) {
+      pointer = { x: event.clientX, y: event.clientY };
+    }, { passive: true });
+    window.addEventListener("pointerleave", function () {
+      pointer = { x: -1000, y: -1000 };
+    }, { passive: true });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) stop();
+      else start();
+    });
+    if (typeof motionPreference.addEventListener === "function") {
+      motionPreference.addEventListener("change", function () {
+        if (motionPreference.matches) stop();
+        else start();
+      });
+    } else if (typeof motionPreference.addListener === "function") {
+      motionPreference.addListener(function () {
+        if (motionPreference.matches) stop();
+        else start();
+      });
+    }
+    resize();
+    start();
+  }
+
+  function updateMoroccoSchedule() {
+    const clock = byId("morocco-clock");
+    if (!clock) return;
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Africa/Casablanca",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23"
+    }).formatToParts(now);
+    const timeParts = {};
+    parts.forEach(function (part) {
+      if (part.type !== "literal") timeParts[part.type] = Number(part.value);
+    });
+    clock.textContent = [timeParts.hour, timeParts.minute, timeParts.second]
+      .map(function (value) { return String(value).padStart(2, "0"); }).join(":");
   }
 
   function setText(id, value) {
@@ -193,7 +334,11 @@
         .then(function (text) {
           const data = JSON.parse(text);
           if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("info.txt must contain a JSON object.");
-          infoBaseline = data;
+          const embedded = window.LILITH_INFO_FALLBACK || {};
+          infoBaseline = Object.assign({}, embedded, data, {
+            stats: Object.assign({}, embedded.stats || {}, data.stats || {}),
+            content: Object.assign({}, embedded.content || {}, data.content || {})
+          });
         })
         .catch(function (error) {
           console.warn("Could not load the info.txt baseline; using configured defaults.", error);
@@ -248,8 +393,8 @@
     const guild = data && data.guild;
     const fallback = config.fallbacks.discord;
     const name = firstDefined(profile && profile.name, guild && guild.name, fallback.name);
-    const members = fallback.members;
-    const online = fallback.online;
+    const members = firstDefined(profile && profile.member_count, profile && profile.approximate_member_count, profile && profile.members, data && data.members, fallback.members);
+    const online = firstDefined(profile && profile.online_count, profile && profile.approximate_presence_count, profile && profile.online, data && data.online, fallback.online);
     const profileGames = Array.isArray(profile && profile.games)
       ? profile.games.map(function (game) { return typeof game === "string" ? game : game && game.name; })
         .filter(function (game) { return typeof game === "string" && game; })
@@ -287,13 +432,19 @@
     const games = Array.isArray(discord.games) ? discord.games : config.fallbacks.discord.games;
     renderDiscord({
       name: firstDefined(discord.name, data.discordName, config.fallbacks.discord.name),
-      profile: { games: games }
+      members: firstDefined(discord.members, discord.member_count, discord.approximate_member_count),
+      online: firstDefined(discord.online, discord.online_count, discord.approximate_presence_count),
+      profile: {
+        games: games,
+        members: firstDefined(discord.members, discord.member_count, discord.approximate_member_count),
+        online: firstDefined(discord.online, discord.online_count, discord.approximate_presence_count)
+      }
     });
 
     const channel = data.channel || data.kick || {};
     const followers = firstDefined(channel.followers, channel.followers_count, data.followers, data.followersCount);
     const viewers = firstDefined(channel.viewers, channel.viewer_count, data.viewers, data.viewerCount);
-    if (followers !== null) setText("follower-count", formatNumber(followers));
+    if (followers !== null) setText("follower-count", formatNumber(followers) + "+");
     if (viewers !== null) setText("viewer-count", formatNumber(viewers));
   }
 
@@ -394,8 +545,11 @@
       channel && channel.offline_banner_image && channel.offline_banner_image.src,
       channel && channel.user && channel.user.banner_image && channel.user.banner_image.src,
       channel && channel.bannerImage,
-      config.channel.bannerImage
-    ].filter(function (value) { return typeof value === "string" && value.startsWith("https://"); });
+      config.channel.bannerImage,
+      "./officiel kick.png"
+    ].filter(function (value) {
+      return typeof value === "string" && (value.startsWith("https://") || value.startsWith("./"));
+    });
     if (!candidates.length) return;
     const banner = byId("hero-banner");
     const image = new Image();
@@ -443,7 +597,7 @@
       : "تعذّر التحقق من البث — افتح قناة Kick");
     const followers = firstDefined(channel.followers_count, channel.followers, channel.followersCount, config.channel.followersFallback);
     const viewers = firstDefined(livestream && livestream.viewer_count, livestream && livestream.viewers, channel.viewer_count, config.channel.viewersFallback);
-    setText("follower-count", followers === null ? "غير متاح" : formatNumber(followers));
+    setText("follower-count", followers === null ? "غير متاح" : formatNumber(followers) + "+");
     setText("viewer-count", viewers === null ? "غير متاح" : formatNumber(viewers));
     const description = firstDefined(channel.user && channel.user.bio, channel.user && channel.user.description, channel.description, config.channel.description);
     if (description) setText("channel-description", description);
@@ -682,7 +836,13 @@
           image.src = imageUrl;
           image.alt = "";
           image.loading = "lazy";
-          image.onerror = function () { image.remove(); };
+          image.onerror = function () {
+            if (image.dataset.fallback) image.remove();
+            else {
+              image.dataset.fallback = "true";
+              image.src = "./logo.jpg";
+            }
+          };
           thumb.appendChild(image);
         } else thumb.textContent = "▶";
         const info = document.createElement("div");
@@ -1013,6 +1173,9 @@
   }
 
   renderSocials();
+  initSakuraCanvas();
+  updateMoroccoSchedule();
+  window.setInterval(updateMoroccoSchedule, 1000);
   renderDiscord(config.fallbacks.discord);
   renderLeaderboard();
   renderMedia([], "videos-list", "لا توجد فيديوهات متاحة حالياً.");

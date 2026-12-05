@@ -27,14 +27,15 @@ window.LILITH_CONFIG = {
     kickUrl: "https://kick.com/lilith_2ya",
     channelId: "63886995",
     description: "مجتمعنا، لحظاتنا، وبثوثنا — مكانك بيننا 💗",
-    followersFallback: 3226,
+    followersFallback: 3234,
     viewersFallback: 145,
     bannerImage: "https://files.kick.com/images/channel/63886995/banner_image/conversion/9bd49207-1b43-4e84-84cf-0afa6d609f24-fullsize.jpg"
   },
   socials: [
-    { name: "Kick", label: "@Lilith_2ya", url: "https://kick.com/lilith_2ya", image: "./assets/kick-official.png", imageAlt: "Lilith_2ya على منصة Kick", icon: "K", style: "kick" },
-    { name: "Discord", label: "انضم إلى العائلة", url: "https://discord.gg/a4mNMBC2PA", image: "./assets/discord-server.jpg", imageAlt: "سيرفر Lilith_2ya الرسمي على Discord", icon: "D", style: "discord" },
-    { name: "Instagram", label: "@lilith_2ya", url: "https://www.instagram.com/lilith_2ya/", image: "./assets/instagram-official.jpg", imageAlt: "حساب Lilith_2ya الرسمي على Instagram", icon: "◎", style: "instagram" }
+    { name: "Kick", label: "@Lilith_2ya", url: "https://kick.com/lilith_2ya", image: "./officiel kick.png", imageAlt: "Lilith_2ya على منصة Kick", icon: "K", style: "kick" },
+    { name: "Discord", label: "انضم إلى العائلة", url: "https://discord.gg/a4mNMBC2PA", image: "./officiel server discord.jpg", imageAlt: "سيرفر Lilith_2ya الرسمي على Discord", icon: "D", style: "discord" },
+    { name: "Instagram", label: "@lilith_2ya", url: "https://www.instagram.com/lilith_2ya/", image: "./officiel instagram.jpg", imageAlt: "حساب Lilith_2ya الرسمي على Instagram", icon: "◎", style: "instagram" },
+    { name: "TikTok", label: "@lilith_2ya", url: "https://www.tiktok.com/@lilith_2ya", image: "./officiel tiktok.jpg", imageAlt: "حساب Lilith_2ya الرسمي على TikTok", icon: "♪", style: "tiktok" }
   ],
   fallbacks: {
     botrix: [
@@ -61,8 +62,8 @@ window.LILITH_CONFIG = {
     ],
     discord: {
       name: "Lilith_2ya",
-      members: 447,
-      online: 19,
+      members: 453,
+      online: 24,
       games: ["Among Us", "VALORANT", "ARC Raiders"]
     }
   }

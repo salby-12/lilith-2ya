@@ -346,3 +346,51 @@ button,input,select{font:inherit}
 .points-column{width:82px}.xp-column{width:82px}.watchtime-column{width:100px}
 @media(max-width:900px){.leaderboard-table th{position:static;z-index:auto}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.sakura-canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.72}
+.social-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.schedule-section{padding-top:17px}
+.schedule-card{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 25px;border-color:#ff7fc025;background:radial-gradient(ellipse at 100% 0,#ff1c9010,transparent 45%),linear-gradient(120deg,#211722,#17121a 70%,#1a1b16)}
+.schedule-intro{display:flex;align-items:center;gap:15px;min-width:0}
+.schedule-icon{width:53px;height:53px;flex:0 0 53px;display:grid;place-items:center;border:1px solid #ff7fc044;border-radius:17px;background:linear-gradient(145deg,#ff1c9028,#a3267815);font-size:25px;box-shadow:0 8px 26px #ff1c9015}
+.schedule-intro h2{margin:2px 0;font-size:17px}
+.schedule-intro h2 span{color:#ff9ccc}
+.schedule-intro p{margin:0;color:var(--muted);font-size:11px}
+.schedule-times{display:flex;gap:10px}
+.schedule-time{display:grid;gap:2px;min-width:145px;padding:9px 13px;border:1px solid #ffffff12;border-radius:12px;background:#0e0a1099;text-align:center}
+.schedule-time>span:first-child{color:#a99aa9;font-size:10px}
+.schedule-time time,.schedule-time>span:last-child{color:#ff9ccc;font:800 21px/1.35 'DM Sans',var(--font);direction:ltr}
+.emotes-section{padding-top:78px}
+.emotes-card{padding:27px 24px;text-align:center;border-color:#ff7fc025;background:radial-gradient(ellipse at 50% 0,#ff1c9010,transparent 55%),linear-gradient(145deg,#211722,#17121a)}
+.emotes-card h2{margin:4px 0;font-size:24px}
+.emotes-card h2 span{color:var(--pink-soft)}
+.emotes-card>p{margin:0;color:#cbbdca;font-size:12px}
+.emotes-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;max-width:760px;margin:20px auto}
+.emote-tile{display:grid;justify-items:center;gap:7px;min-width:0;padding:12px 4px;border:1px solid #ff7fc020;border-radius:14px;background:#0e0a1099;transition:transform .2s,border-color .2s,box-shadow .2s}
+.emote-tile>span{font-size:25px;line-height:1.2}
+.emote-tile small{max-width:100%;overflow:hidden;color:#e0cddd;font:10px 'DM Sans',var(--font);text-overflow:ellipsis;white-space:nowrap}
+.emote-tile:hover{transform:translateY(-3px);border-color:#ff7fc06b;box-shadow:0 8px 24px #ff1c9017}
+.button-emotes{margin-top:4px;background:linear-gradient(120deg,#ff59aa,#ff1684 55%,#c026d3);color:#fff;box-shadow:0 10px 30px #ff16843d}
+.button-emotes:hover{box-shadow:0 14px 36px #ff168455}
+@media(max-width:900px){.social-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+  .schedule-card{align-items:stretch;flex-direction:column;gap:15px;padding:17px}
+  .schedule-intro h2{font-size:15px}
+  .schedule-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .schedule-time{min-width:0;padding:8px 5px}
+  .schedule-time time,.schedule-time>span:last-child{font-size:18px}
+  .emotes-section{padding-top:55px}
+  .emotes-card{padding:22px 15px}
+  .emotes-card h2{font-size:21px}
+  .emotes-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .emote-tile{padding:10px 3px}
+}
+@media(max-width:380px){
+  .schedule-card{padding:13px}
+  .schedule-intro{gap:10px}
+  .schedule-icon{width:43px;height:43px;flex-basis:43px}
+  .schedule-time>span:first-child{font-size:9px}
+  .schedule-time time,.schedule-time>span:last-child{font-size:16px}
+  .emote-tile small{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){.sakura-canvas{display:none}}
