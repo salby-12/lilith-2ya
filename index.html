@@ -7,6 +7,7 @@
   <meta name="description" content="Lilith_2ya community hub - official Kick channel, community, and moments.">
   <title>Lilith_2ya - 2YA Community Hub</title>
   <link rel="preconnect" href="https://kick.com">
+  <link rel="preconnect" href="https://player.kick.com">
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <style>
 :root{color-scheme:dark;--bg:#100b12;--surface:#18121b;--surface-2:#211823;--line:rgba(255,255,255,.075);--text:#fff8fc;--muted:#a89aa8;--pink:#ff1c90;--pink-soft:#ff7fc0;--green:#53fc18;--violet:#8b5cf6;--radius:20px;--font:'Segoe UI',Tahoma,Arial,sans-serif}
@@ -75,18 +76,28 @@ button,input,select{font:inherit}
 .live-status.is-offline .status-pulse{background:#aaa;box-shadow:none}
 @keyframes pulse{50%{box-shadow:0 0 0 7px #53fc1828}}
 
+/* قسم البث المباشر التفاعلي */
 .stream-section{padding-top:17px}
-.player{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid #ff7fc03b;border-radius:20px;background:#0a080c;box-shadow:0 16px 42px #0005}
+.stream-card{padding:16px;border-color:#53fc1844;background:radial-gradient(ellipse at 0% 0%,#53fc1814,transparent 48%),linear-gradient(145deg,#211722,#141118);box-shadow:0 20px 55px #0007,0 0 36px #53fc1814}
+.stream-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.stream-title-group{display:flex;align-items:center;gap:10px;min-width:0}
+.live-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:#53fc1822;border:1px solid #53fc1866;color:#d9ffd0;font:800 11px 'DM Sans',var(--font);letter-spacing:.6px;white-space:nowrap}
+.stream-title-text{margin:0;font-size:14px;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid #ff7fc03b;border-radius:16px;background:#0a080c;box-shadow:0 16px 42px #0005}
 .player iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0}
-.player-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;margin-top:10px;padding:12px 15px;border:1px solid #ffffff12;border-radius:14px;background:linear-gradient(110deg,#211722,#17121a 70%,#14200f)}
+.player-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;margin-top:11px;padding:11px 14px;border:1px solid #ffffff12;border-radius:13px;background:linear-gradient(110deg,#211722,#17121a 70%,#14200f)}
 .player-status{display:inline-flex;align-items:center;gap:8px;color:#c5b7c5;font-size:12px;font-weight:800;white-space:nowrap}
 .player-status-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#a89aa8}
 .player-status[data-state="live"]{color:#ddffd4}
 .player-status[data-state="live"] .player-status-dot{background:var(--green);box-shadow:0 0 10px var(--green);animation:soft-pulse 2.2s ease-in-out infinite}
 .player-status[data-state="offline"] .player-status-dot{background:#8c818d}
 .player-status[data-state="unavailable"]{color:#c3b4c3}
-.player-sound-note{min-width:0;margin:0;color:#a89aa8;font-size:11px;direction:ltr;text-align:left}
-.player-chat-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:37px;padding:0 13px;border:1px solid #53fc1845;border-radius:10px;background:#53fc1812;color:#d9ffd0;font-size:11px;font-weight:800;white-space:nowrap;transition:transform .2s,border-color .2s,background .2s}
+.player-sound-note{min-width:0;margin:0;color:#c8bac8;font-size:11px;text-align:center}
+.player-controls{display:flex;align-items:center;gap:8px}
+.player-sound-btn,.player-chat-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 13px;border-radius:10px;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+.player-sound-btn{border:1px solid #ff7fc055;background:#ff1c901a;color:#ffd2e7}
+.player-sound-btn:hover{transform:translateY(-1px);border-color:#ff7fc0;background:#ff1c902e}
+.player-chat-button{border:1px solid #53fc1845;background:#53fc1812;color:#d9ffd0}
 .player-chat-button:hover{transform:translateY(-1px);border-color:#53fc18;background:#53fc1820}
 
 .hero h1{margin:8px 0 0;font:800 clamp(38px,6vw,66px)/1.1 'DM Sans',var(--font);letter-spacing:-3px;direction:ltr;text-shadow:0 4px 32px #0008}
@@ -229,7 +240,7 @@ button,input,select{font:inherit}
 .prediction-bar{height:5px;margin-top:5px;overflow:hidden;border-radius:4px;background:#ffffff14}
 .prediction-bar span{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--pink),var(--pink-soft),#ffd0e8);transition:width .7s cubic-bezier(.2,.8,.2,1)}
 .prediction-state{display:inline-block;margin-top:9px;color:#a79ba7;font-size:9px}
-.community-leaderboards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.community-leaderboards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
 .mini-board{padding:17px;min-height:140px}
 .mini-board-heading{display:flex;align-items:center;gap:10px}
 .mini-board-list{display:grid;gap:8px;margin-top:13px}
@@ -265,11 +276,13 @@ button,input,select{font:inherit}
   .stat-value{font-size:14px}
   .stat-label{font-size:9px}
   .stream-section{padding-top:12px}
-  .player{border-radius:15px}
+  .stream-card{padding:12px}
+  .player{border-radius:13px}
   .player-bar{grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:10px 11px}
   .player-status{font-size:10px}
-  .player-sound-note{grid-column:1/-1;grid-row:2;font-size:10px}
-  .player-chat-button{grid-column:2;grid-row:1;min-height:34px;padding:0 9px;font-size:10px}
+  .player-sound-note{grid-column:1/-1;grid-row:2;font-size:10px;text-align:right}
+  .player-controls{grid-column:2;grid-row:1}
+  .player-sound-btn,.player-chat-button{min-height:33px;padding:0 9px;font-size:10px}
   .community-section,.dashboard-section,.extra-section{padding-top:55px}
   .section-heading h2{font-size:23px}
   .section-heading>p{font-size:11px}
@@ -439,7 +452,7 @@ button,input,select{font:inherit}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* Canvas للجسيمات والومضات الخلفية */
-.sakura-canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.78}
+.sakura-canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.82}
 
 .schedule-section{padding-top:17px}
 .schedule-card{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 25px;border-color:#ff7fc02b;background:radial-gradient(ellipse at 100% 0,#ff1c9014,transparent 46%),linear-gradient(120deg,#221724,#17121a 70%,#1a1c16)}
@@ -539,7 +552,6 @@ button,input,select{font:inherit}
   <main id="home">
     <section class="hero shell" aria-labelledby="hero-title">
       <div class="hero-banner" id="hero-banner">
-        <!-- زخرفة SVG داخل البنر -->
         <svg class="hero-svg-decor" viewBox="0 0 1160 390" fill="none" aria-hidden="true">
           <circle cx="960" cy="195" r="165" stroke="#ff7fc0" stroke-opacity="0.14" stroke-width="1" class="svg-orbit-ring" style="transform-origin:960px 195px" />
           <circle cx="960" cy="195" r="120" stroke="#53fc18" stroke-opacity="0.12" stroke-width="1" stroke-dasharray="6 10" class="svg-orbit-ring-reverse" style="transform-origin:960px 195px" />
@@ -593,6 +605,41 @@ button,input,select{font:inherit}
       </div>
     </section>
 
+    <!-- قسم البث المباشر: يظهر تلقائياً عندما تكون Lilith_2ya في بث مباشر -->
+    <section class="stream-section shell" id="live-stream-section" aria-label="البث المباشر للقناة" hidden>
+      <article class="stream-card panel">
+        <div class="stream-header">
+          <div class="stream-title-group">
+            <span class="live-pill"><span class="status-pulse"></span> LIVE NOW</span>
+            <h2 class="stream-title-text" id="live-stream-title">بث مباشر الآن على Kick — Lilith_2ya</h2>
+          </div>
+          <a class="text-link" href="https://kick.com/lilith_2ya" target="_blank" rel="noopener noreferrer">مشاهدة على Kick ↗</a>
+        </div>
+        <div class="player">
+          <iframe
+            id="kick-live-iframe"
+            title="Lilith_2ya Live Stream"
+            src="about:blank"
+            data-src="https://player.kick.com/lilith_2ya?autoplay=true&muted=true"
+            allow="autoplay; fullscreen; picture-in-picture"
+            allowfullscreen
+            loading="lazy">
+          </iframe>
+        </div>
+        <div class="player-bar">
+          <span class="player-status" id="player-live-status" data-state="checking">
+            <span class="player-status-dot"></span>
+            <span id="player-live-text">Checking live status…</span>
+          </span>
+          <p class="player-sound-note">اضغط على زر الصوت لتشغيل صوت البث مباشرة داخل المشغل</p>
+          <div class="player-controls">
+            <button type="button" class="player-sound-btn" id="toggle-stream-sound">🔊 تشغيل الصوت</button>
+            <a class="player-chat-button" href="https://kick.com/popout/lilith_2ya/chat" target="_blank" rel="noopener noreferrer">💬 الشات المنبثق</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
     <section class="schedule-section shell" aria-label="موعد البث بتوقيت المغرب">
       <article class="schedule-card panel">
         <div class="schedule-intro">
@@ -634,7 +681,7 @@ button,input,select{font:inherit}
             <path d="M19.2 5.4A16.5 16.5 0 0 0 15.1 4.1l-.2.4a15.3 15.3 0 0 1 3.7 1.8c-1.6-.7-3.1-1.2-4.6-1.4-1.5-.2-3-.2-4.5 0-1.5.2-3 .7-4.6 1.4A15.3 15.3 0 0 1 8.5 4.5l-.2-.4a16.5 16.5 0 0 0-4.1 1.3C1.6 9.3.9 13.1 1.2 16.8a16.7 16.7 0 0 0 5 2.5l.6-.8c-.9-.3-1.7-.7-2.5-1.2l.6-.4c2.3 1.1 4.7 1.6 7.1 1.6s4.8-.5 7.1-1.6l.6.4c-.8.5-1.6.9-2.5 1.2l.6.8a16.7 16.7 0 0 0 5-2.5c.4-4.3-.7-8-3-11.4ZM8.6 14.5c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8Zm6.8 0c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8Z"/>
           </svg>
         </div>
-        <div class="discord-copy"><div class="discord-title-row"><h3 id="discord-name">Lilith_2ya</h3><span class="community-pill">مجتمعنا</span></div><p>ادخل للسيرفر، تعرّف على العائلة وشاركنا اللعب.</p><div class="discord-meta" id="discord-meta" aria-label="إحصائيات مجتمع Discord"><span class="discord-stat discord-members-stat"><strong>453</strong> عضو</span><span class="discord-stat discord-online-stat"><span class="discord-live-dot" aria-hidden="true"></span><strong>24</strong> متصل</span><span class="discord-games"><span class="discord-game">Among Us</span><span class="discord-game">VALORANT</span><span class="discord-game">ARC Raiders</span></span></div></div>
+        <div class="discord-copy"><div class="discord-title-row"><h3 id="discord-name">Lilith_2ya</h3><span class="community-pill">2YA · مجتمعنا</span></div><p>ادخل للسيرفر، تعرّف على العائلة وشاركنا اللعب.</p><div class="discord-meta" id="discord-meta" aria-label="إحصائيات مجتمع Discord"><span class="discord-stat discord-members-stat"><strong>447</strong> عضو</span><span class="discord-stat discord-online-stat"><span class="discord-live-dot" aria-hidden="true"></span><strong>69</strong> متصل</span><span class="discord-games"><span class="discord-game">Among Us</span><span class="discord-game">VALORANT</span><span class="discord-game">ARC Raiders</span></span></div></div>
         <a class="button button-discord" href="https://discord.gg/a4mNMBC2PA" target="_blank" rel="noopener noreferrer">انضم إلى Discord <span aria-hidden="true">↗</span></a>
       </article>
     </section>
@@ -659,7 +706,7 @@ button,input,select{font:inherit}
           </div>
           <div class="table-tools"><label class="search-box"><span aria-hidden="true">⌕</span><input id="leaderboard-search" type="search" placeholder="ابحث عن اسم…" autocomplete="off"></label><label class="sort-select"><span>الترتيب:</span><select id="leaderboard-sort" aria-label="ترتيب المتصدرين"><option value="xp">الخبرة XP</option><option value="points">النقاط</option><option value="watchtime">وقت المشاهدة</option><option value="level">المستوى</option></select></label></div>
           <div class="table-scroll"><table class="leaderboard-table"><colgroup><col class="rank-column"><col class="member-column"><col class="level-column"><col class="points-column"><col class="xp-column"><col class="watchtime-column"></colgroup><thead><tr><th>#</th><th>المشاهد</th><th>المستوى</th><th>النقاط</th><th>الخبرة</th><th>المشاهدة</th></tr></thead><tbody id="leaderboard-body"><tr><td colspan="6" class="empty-state">جارٍ تحميل القائمة…</td></tr></tbody></table></div>
-          <p class="panel-footnote" id="leaderboard-note">تُحدّث القائمة تلقائياً عند توفر بيانات مباشرة.</p>
+          <p class="panel-footnote" id="leaderboard-note">تُحدّث القائمة تلقائياً عبر Firebase و BotRix.</p>
         </article>
 
         <article class="panel chat-panel" id="live-chat">
@@ -676,7 +723,7 @@ button,input,select{font:inherit}
           </div>
           <label class="search-box chat-search"><span aria-hidden="true">⌕</span><input id="chat-search" type="search" placeholder="ابحث في الرسائل…" autocomplete="off"></label>
           <div class="chat-feed" id="chat-feed" aria-live="polite"><div class="empty-state">جارٍ جلب سجل الشات…</div></div>
-          <div class="chat-footer"><span id="chat-updated">تحديث تلقائي كل 30 ثانية</span><a href="https://kick.com/popout/lilith_2ya/chat" target="_blank" rel="noopener noreferrer">افتح الشات المباشر <span aria-hidden="true">↗</span></a></div>
+          <div class="chat-footer"><span id="chat-updated">تحديث تلقائي مباشر</span><a href="https://kick.com/popout/lilith_2ya/chat" target="_blank" rel="noopener noreferrer">افتح الشات المباشر <span aria-hidden="true">↗</span></a></div>
         </article>
       </div>
     </section>
@@ -734,150 +781,167 @@ button,input,select{font:inherit}
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
   <script>
-    window.LILITH_INFO_FALLBACK = {"stats":{"discord":{"name":"Lilith_2ya","members":453,"online":24,"games":["Among Us","VALORANT","ARC Raiders"]},"channel":{"followers_count":3234,"banner_image":{"src":"https://files.kick.com/images/channel/63886995/banner_image/conversion/9bd49207-1b43-4e84-84cf-0afa6d609f24-fullsize.jpg"},"livestream":{"is_live":false,"viewer_count":145}}},"leaderboard":[{"level":22,"watchtime":7730,"xp":49990,"points":7730,"name":"BG_Mehdiiix"},{"level":21,"watchtime":7290,"xp":45130,"points":7290,"name":"walid_el_05"},{"level":19,"watchtime":2740,"xp":36100,"points":2740,"name":"Wa_malak18"},{"level":17,"watchtime":6670,"xp":31070,"points":6670,"name":"red02"},{"level":14,"watchtime":4845,"xp":19770,"points":4845,"name":"HSRAYAN99"},{"level":13,"watchtime":2590,"xp":17020,"points":2590,"name":"hamzaxchliha"},{"level":11,"watchtime":1570,"xp":13310,"points":1570,"name":"Salby_12"},{"level":10,"watchtime":3935,"xp":11440,"points":3935,"name":"YOUNESSDD"},{"level":8,"watchtime":2590,"xp":7190,"points":2590,"name":"rivox00"},{"level":8,"watchtime":1665,"xp":6790,"points":1665,"name":"EGMomow"},{"level":7,"watchtime":1610,"xp":5450,"points":1610,"name":"M4JIID"},{"level":7,"watchtime":1035,"xp":5310,"points":1035,"name":"INOX99"},{"level":6,"watchtime":1010,"xp":4420,"points":1010,"name":"C4_Sa4vd"},{"level":6,"watchtime":715,"xp":3730,"points":3730,"name":"GAS3OS"},{"level":5,"watchtime":680,"xp":3300,"points":680,"name":"Apollo_lm"},{"level":5,"watchtime":9280,"xp":3170,"points":9280,"name":"Frank_De_Santa"},{"level":5,"watchtime":825,"xp":3060,"points":825,"name":"Tajeddinee07"},{"level":5,"watchtime":330,"xp":3040,"points":330,"name":"adnane1478"},{"level":4,"watchtime":540,"xp":1910,"points":1910,"name":"Ayoubhamham"},{"level":4,"watchtime":375,"xp":1880,"points":1880,"name":"wissamxtn"}],"content":{"videos":[{"id":"01a242a5-44a8-730f-a2aa-7cf5816712af","title":"FRIDAY NIGHTTTT AJIW AJIW NDWIW, GTA 6","thumbnail":{"src":"https://web.kick.com/api/v1/channels/63886995/thumbnail.jpeg"},"viewer_count":145},{"id":"01a23d49-ea40-7301-8f67-ba12b1275ca7","title":"HAYA JAAAAAAAAT, LETS TALK OU MORAHA N9SSRO GTA 6","thumbnail_url":"https://web.kick.com/api/v1/videos/01a23d49-ea40-7301-8f67-ba12b1275ca7/thumbnails/6108000.jpeg","viewer_count":560},{"id":"01a232f9-84d8-7bee-8d70-f72c82781be0","title":"Just Chatting","viewer_count":0}],"clips":[{"id":"clip_01KKW6DAEE4T2Q6A6CB5K5HNGM","title":"??????","thumbnail_url":"https://clips.kick.com/clips/23/clip_01KKW6DAEE4T2Q6A6CB5K5HNGM/thumbnail.webp","views_count":847},{"id":"clip_01KKW7C3K1T1PWMWHHW9AX2J4G","title":"active wld chinwya","thumbnail_url":"https://clips.kick.com/clips/b9/clip_01KKW7C3K1T1PWMWHHW9AX2J4G/thumbnail.webp","views_count":545}],"prediction":{"title":"DRR AYCHDOHA POLIS","outcomes":[{"title":"AH","total_vote_amount":3820},{"title":"LA","total_vote_amount":50}],"state":"CANCELLED"},"categories":["Just Chatting","Grand Theft Auto VI (GTA)","Grand Theft Auto V (GTA)"],"subscriptions":[{"username":"12GRIZZY","quantity":90},{"username":"yassir_ch01","quantity":75},{"username":"red02","quantity":75},{"username":"VITalik_B13","quantity":60},{"username":"Popeyaa","quantity":10}],"kicks":[{"username":"yassir_ch01","quantity":6000},{"username":"Jiiinx000","quantity":190},{"username":"Karamskalli","quantity":52},{"username":"jalal_baiz0","quantity":5},{"username":"HannibalOff1","quantity":1}],"chat":[{"username":"BotRix","time":"2026-12-04T16:27:00+01:00","text":"شكراً على المتابعة @ufwyfqbb!"},{"username":"BotRix","time":"2026-12-04T16:18:00+01:00","text":"شكراً على المتابعة @ANINOXX!"},{"username":"walid_el_05","time":"2026-12-04T16:09:00+01:00","text":"atl9ayh aslan f ds dyal aya"},{"username":"Badggirl","time":"2026-12-04T16:07:00+01:00","text":"give me yours"},{"username":"walid_el_05","time":"2026-12-04T16:06:00+01:00","text":"yalah bslama 3likom"},{"username":"Salby_12","time":"2026-12-04T16:06:00+01:00","text":"bye bye"},{"username":"HSRAYAN99","time":"2026-12-04T16:06:00+01:00","text":"wwwwwwwwww stremmmmmmm"}]},"updatedAt":"2026-12-04"};
-window.LILITH_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyAVoP7bX_Baejw7mIg9R07H7AFUYPeEW0A",
-  authDomain: "patchisi-online-game.firebaseapp.com",
-  databaseURL: "https://patchisi-online-game-default-rtdb.firebaseio.com",
-  projectId: "patchisi-online-game",
-  storageBucket: "patchisi-online-game.firebasestorage.app",
-  messagingSenderId: "505649893262",
-  appId: "1:505649893262:web:616a91f0359b7ddd099edf",
-  measurementId: "G-V4CEPP768E"
-};
+    window.LILITH_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAVoP7bX_Baejw7mIg9R07H7AFUYPeEW0A",
+      authDomain: "patchisi-online-game.firebaseapp.com",
+      databaseURL: "https://patchisi-online-game-default-rtdb.firebaseio.com",
+      projectId: "patchisi-online-game",
+      storageBucket: "patchisi-online-game.firebasestorage.app",
+      messagingSenderId: "505649893262",
+      appId: "1:505649893262:web:616a91f0359b7ddd099edf",
+      measurementId: "G-V4CEPP768E"
+    };
 
-window.validateFirebaseConfig = function (config) {
-  const requiredFields = ["apiKey", "authDomain", "databaseURL", "projectId", "appId"];
-  return Boolean(config && requiredFields.every(function (field) {
-    return typeof config[field] === "string" && config[field].trim() !== "";
-  }));
-};
+    window.validateFirebaseConfig = function (config) {
+      const requiredFields = ["apiKey", "authDomain", "databaseURL", "projectId", "appId"];
+      return Boolean(config && requiredFields.every(function (field) {
+        return typeof config[field] === "string" && config[field].trim() !== "";
+      }));
+    };
 
-window.LILITH_CONFIG = {
-  channelDataEndpoint: "https://lilith-2ya.netlify.app/.netlify/functions/channel-data",
-  publicDataEndpoints: {
-    channel: "https://kick.com/api/v2/channels/lilith_2ya/info",
-    discord: "https://discord.com/api/v9/invites/a4mNMBC2PA?with_counts=true&with_expiration=true&with_permissions=true&with_games=true"
-  },
-  channel: {
-    name: "Lilith_2ya",
-    kickUrl: "https://kick.com/lilith_2ya",
-    channelId: "63886995",
-    description: "مجتمعنا، لحظاتنا، وبثوثنا — مكانك بيننا 💗",
-    followersFallback: 3234,
-    viewersFallback: 145,
-    bannerImage: "./officiel kick.png"
-  },
-  socials: [
-    { name: "Kick", label: "@Lilith_2ya", url: "https://kick.com/lilith_2ya", image: "./officiel kick.png", imageAlt: "Lilith_2ya على منصة Kick", icon: "K", style: "kick" },
-    { name: "Discord", label: "انضم إلى العائلة", url: "https://discord.gg/a4mNMBC2PA", image: "./officiel server discord.jpg", imageAlt: "سيرفر Lilith_2ya الرسمي على Discord", icon: "D", style: "discord" },
-    { name: "Instagram", label: "@lilith_2ya", url: "https://www.instagram.com/lilith_2ya/", image: "./officiel instagram.jpg", imageAlt: "حساب Lilith_2ya الرسمي على Instagram", icon: "◎", style: "instagram" },
-    { name: "TikTok", label: "@lilith_2ya", url: "https://www.tiktok.com/@lilith_2ya", image: "./officiel tiktok.jpg", imageAlt: "حساب Lilith_2ya الرسمي على TikTok", icon: "♪", style: "tiktok" }
-  ],
-  fallbacks: {
-    botrix: [
-      { level: 22, watchtime: 7730, xp: 49990, points: 7730, name: "BG_Mehdiiix" },
-      { level: 21, watchtime: 7290, xp: 45130, points: 7290, name: "walid_el_05" },
-      { level: 19, watchtime: 2740, xp: 36100, points: 2740, name: "Wa_malak18" },
-      { level: 17, watchtime: 6670, xp: 31070, points: 6670, name: "red02" },
-      { level: 14, watchtime: 4845, xp: 19770, points: 4845, name: "HSRAYAN99" },
-      { level: 13, watchtime: 2590, xp: 17020, points: 2590, name: "hamzaxchliha" },
-      { level: 11, watchtime: 1570, xp: 13310, points: 1570, name: "Salby_12" },
-      { level: 10, watchtime: 3935, xp: 11440, points: 3935, name: "YOUNESSDD" },
-      { level: 8, watchtime: 2590, xp: 7190, points: 2590, name: "rivox00" },
-      { level: 8, watchtime: 1665, xp: 6790, points: 1665, name: "EGMomow" },
-      { level: 7, watchtime: 1610, xp: 5450, points: 1610, name: "M4JIID" },
-      { level: 7, watchtime: 1035, xp: 5310, points: 1035, name: "INOX99" },
-      { level: 6, watchtime: 1010, xp: 4420, points: 1010, name: "C4_Sa4vd" },
-      { level: 6, watchtime: 715, xp: 3730, points: 3730, name: "GAS3OS" },
-      { level: 5, watchtime: 680, xp: 3300, points: 680, name: "Apollo_lm" },
-      { level: 5, watchtime: 9280, xp: 3170, points: 9280, name: "Frank_De_Santa" },
-      { level: 5, watchtime: 825, xp: 3060, points: 825, name: "Tajeddinee07" },
-      { level: 5, watchtime: 330, xp: 3040, points: 3040, name: "adnane1478" },
-      { level: 4, watchtime: 540, xp: 1910, points: 1910, name: "Ayoubhamham" },
-      { level: 4, watchtime: 375, xp: 1880, points: 1880, name: "wissamxtn" }
-    ],
-    discord: {
-      name: "Lilith_2ya",
-      members: 453,
-      online: 26,
-      games: ["Among Us", "VALORANT", "ARC Raiders"]
-    }
-  }
-};
-window.LILITH_INFO_FALLBACK = {
-  stats: {
-    discord: { name: "Lilith_2ya", members: 453, online: 26, games: ["Among Us", "VALORANT", "ARC Raiders"] },
-    channel: { followers_count: 3234, banner_image: { src: "./officiel kick.png" }, livestream: { is_live: false, viewer_count: 145 } }
-  },
-  leaderboard: [
-    { name: "BG_Mehdiiix", level: 23, points: 7920, xp: 53100, watchtime: 7920 },
-    { name: "walid_el_05", level: 21, points: 7530, xp: 48200, watchtime: 7530 },
-    { name: "Wa_malak18", level: 19, points: 2965, xp: 39810, watchtime: 2965 },
-    { name: "red02", level: 17, points: 6925, xp: 31620, watchtime: 6925 },
-    { name: "HSRAYAN99", level: 15, points: 5070, xp: 23130, watchtime: 5070 },
-    { name: "hamzaxchliha", level: 13, points: 2755, xp: 17460, watchtime: 2755 },
-    { name: "Salby_12", level: 12, points: 1765, xp: 14740, watchtime: 1765 },
-    { name: "YOUNESSDD", level: 11, points: 4070, xp: 12310, watchtime: 4070 },
-    { name: "INOX99", level: 9, points: 1255, xp: 8950, watchtime: 1255, rankMovement: { direction: "up", distance: 3 } },
-    { name: "rivox00", level: 8, points: 2590, xp: 7190, watchtime: 2590, rankMovement: { direction: "down", distance: 1 } },
-    { name: "EGMomow", level: 8, points: 1720, xp: 7160, watchtime: 1720, rankMovement: { direction: "down", distance: 1 } },
-    { name: "M4JIID", level: 7, points: 1610, xp: 5450, watchtime: 1610, rankMovement: { direction: "down", distance: 1 } },
-    { name: "Badggirl", level: 6, points: 400, xp: 4880, watchtime: 400 },
-    { name: "C4_Sa4vd", level: 6, points: 1070, xp: 4740, watchtime: 1070, rankMovement: { direction: "down", distance: 1 } },
-    { name: "GAS3OS", level: 6, points: 715, xp: 3730, watchtime: 715, rankMovement: { direction: "down", distance: 1 } },
-    { name: "Tajeddinee07", level: 6, points: 940, xp: 3710, watchtime: 940, rankMovement: { direction: "up", distance: 1 } },
-    { name: "Apollo_lm", level: 5, points: 765, xp: 3460, watchtime: 765, rankMovement: { direction: "down", distance: 2 } },
-    { name: "Frank_De_Santa", level: 5, points: 9305, xp: 3270, watchtime: 9305, rankMovement: { direction: "down", distance: 2 } },
-    { name: "adnane1478", level: 5, points: 330, xp: 3040, watchtime: 330, rankMovement: { direction: "down", distance: 1 } },
-    { name: "Y4ROSL4V", level: 4, points: 245, xp: 2160, watchtime: 245 }
-  ],
-  content: {
-    videos: [
-      { title: "FRIDAY NIGHTTTT AJIW AJIW NDWIW , GTA 6", url: "https://kick.com/lilith_2ya/videos", views: 807 },
-      { title: "HAYA JAAAAAAAAT , LETS TALK OU MORAHA N9SSRO GTA 6", url: "https://kick.com/lilith_2ya/videos", views: 598 },
-      { title: "MISS U GUYS , AJI N9SSROOOO UNDHKOOO , GTA 6 MODE LUCIA ONN", url: "https://kick.com/lilith_2ya/videos", views: 672 },
-      { title: "LETS TAAALK ; GTA 6 LUCIAAA AGAAAIN", url: "https://kick.com/lilith_2ya/videos", views: 750 }
-    ],
-    clips: [
-      { title: "😂😂😂", url: "https://kick.com/lilith_2ya/clips", views_count: 849 },
-      { title: "active wld chinwya", url: "https://kick.com/lilith_2ya/clips", views_count: 548 },
-      { title: "chieft lmlah fooffofo", url: "https://kick.com/lilith_2ya/clips", views_count: 335 },
-      { title: "nadryat bach kths wnta hak 😂😂", url: "https://kick.com/lilith_2ya/clips", views_count: 244 }
-    ],
-    prediction: { title: "DRR AYCHDOHA POLIS 🚓🚓", outcomes: [{ title: "AH 😂✔", total_vote_amount: 2 }, { title: "LA😂❌", total_vote_amount: 2 }], state: "CANCELLED" },
-    categories: ["Just Chatting", "Grand Theft Auto VI (GTA)", "Grand Theft Auto V (GTA)", "Reaction", "Gartic Phone", "Don't Scream Together"],
-    subscriptions: [{ username: "12GRIZZY", quantity: 90 }, { username: "yassir_ch01", quantity: 75 }, { username: "red02", quantity: 75 }, { username: "VITalik_B13", quantity: 60 }, { username: "Popeyaa", quantity: 10 }],
-    kicks: [{ username: "yassir_ch01", quantity: 6000 }, { username: "Jiiinx000", quantity: 190 }, { username: "Karamskalli", quantity: 52 }, { username: "jalal_baiz0", quantity: 5 }, { username: "HannibalOff1", quantity: 1 }],
-    chat: [
-      { username: "BotRix", time: "2026-12-04T16:27:00+01:00", text: "شكراً على المتابعة @ufwyfqbb!" },
-      { username: "BotRix", time: "2026-12-04T16:18:00+01:00", text: "شكراً على المتابعة @ANINOXX!" },
-      { username: "walid_el_05", time: "2026-12-04T16:09:00+01:00", text: "atl9ayh aslan f ds dyal aya" },
-      { username: "Badggirl", time: "2026-12-04T16:07:00+01:00", text: "give me yours" },
-      { username: "walid_el_05", time: "2026-12-04T16:06:00+01:00", text: "yalah bslama 3likom" },
-      { username: "Salby_12", time: "2026-12-04T16:06:00+01:00", text: "bye bye" },
-      { username: "HSRAYAN99", time: "2026-12-04T16:06:00+01:00", text: "wwwwwwwwww stremmmmmmm" }
-    ]
-  },
-  emotes: {
-    emotes: [
-      { id: 6422567, name: "elenaeyaawili" }, { id: 6422446, name: "elenaeyacry" }, { id: 6422596, name: "elenaeyagolwlah" },
-      { id: 6422582, name: "elenaeyalove" }, { id: 6422587, name: "elenaeyamuah" }, { id: 6422575, name: "elenaeyasus" },
-      { id: 6422578, name: "elenaeyawhat" }, { id: 6422576, name: "elenaeyawtf" }, { id: 6422593, name: "elenaeyaawiliiii" },
-      { id: 6422601, name: "elenaeyacutie" }, { id: 6422590, name: "elenaeyahihi" }, { id: 6422579, name: "elenaeyahmmm" },
-      { id: 6422585, name: "elenaeyahuh" }, { id: 6422574, name: "elenaeyamagirl" }, { id: 6422588, name: "elenaeyameaw" },
-      { id: 6422598, name: "elenaeyawiliiii" }, { id: 6422580, name: "elenaeyayak" }, { id: 6422589, name: "elenaeyayak2" }
-    ],
-    badges: [
-      { id: 1200526, months: 1, label: "1 month" }, { id: 1200592, months: 2, label: "2 months" },
-      { id: 1200593, months: 3, label: "3 months" }, { id: 1200604, months: 6, label: "6 months" },
-      { id: 1200607, months: 9, label: "9 months" }, { id: 1200613, months: 12, label: "1 year" },
-      { id: 1200616, months: 18, label: "1.5 years" }, { id: 1200617, months: 24, label: "2 years" },
-      { id: 1200619, months: 30, label: "2.5 years" }, { id: 1200620, months: 36, label: "3 years" },
-      { id: 1200621, months: 42, label: "3.5 years" }
-    ]
-  }
-};
+    window.LILITH_CONFIG = {
+      channelDataEndpoint: "https://lilith-2ya.netlify.app/.netlify/functions/channel-data",
+      publicDataEndpoints: {
+        channel: "https://kick.com/api/v2/channels/lilith_2ya/info",
+        discord: "https://discord.com/api/v9/invites/a4mNMBC2PA?with_counts=true&with_expiration=true&with_permissions=true&with_games=true",
+        botrix: "https://botrix.live/api/public/leaderboard?platform=kick&user=lilith_2ya",
+        videos: "https://web.kick.com/api/v1/channels/63886995/videos",
+        clips: "https://web.kick.com/api/v1/channels/63886995/clips?sort=views&time=all",
+        categories: "https://web.kick.com/api/v1/channels/63886995/recent-categories",
+        subscriptions: "https://web.kick.com/api/v1/channels/63886995/subscriptions/leaderboard",
+        kicks: "https://web.kick.com/api/v1/kicks/63886995/leaderboard",
+        chat: "https://web.kick.com/api/v1/chat/63886995/history",
+        prediction: "https://kick.com/api/v2/channels/lilith_2ya/predictions/latest"
+      },
+      channel: {
+        name: "Lilith_2ya",
+        kickUrl: "https://kick.com/lilith_2ya",
+        channelId: "63886995",
+        description: "مجتمعنا، لحظاتنا، وبثوثنا — مكانك بيننا 💗",
+        followersFallback: 3234,
+        viewersFallback: 145,
+        bannerImage: "./officiel kick.png"
+      },
+      socials: [
+        { name: "Kick", label: "@Lilith_2ya", url: "https://kick.com/lilith_2ya", image: "./officiel kick.png", imageAlt: "Lilith_2ya على منصة Kick", icon: "K", style: "kick" },
+        { name: "Discord", label: "انضم إلى العائلة", url: "https://discord.gg/a4mNMBC2PA", image: "./officiel server discord.jpg", imageAlt: "سيرفر Lilith_2ya الرسمي على Discord", icon: "D", style: "discord" },
+        { name: "Instagram", label: "@lilith_2ya", url: "https://www.instagram.com/lilith_2ya/", image: "./officiel instagram.jpg", imageAlt: "حساب Lilith_2ya الرسمي على Instagram", icon: "◎", style: "instagram" },
+        { name: "TikTok", label: "@lilith_2ya", url: "https://www.tiktok.com/@lilith_2ya", image: "./officiel tiktok.jpg", imageAlt: "حساب Lilith_2ya الرسمي على TikTok", icon: "♪", style: "tiktok" }
+      ],
+      fallbacks: {
+        botrix: [
+          { level: 22, watchtime: 7730, xp: 49990, points: 7730, name: "BG_Mehdiiix", followage: { date: "2026-04-05 16:50:58.000000" } },
+          { level: 21, watchtime: 7290, xp: 45130, points: 7290, name: "walid_el_05", followage: { date: "2026-04-05 23:07:57.000000" } },
+          { level: 19, watchtime: 2740, xp: 36100, points: 2740, name: "Wa_malak18", followage: { date: "2026-11-18 00:31:41.000000" } },
+          { level: 17, watchtime: 6670, xp: 31070, points: 6670, name: "red02", followage: { date: "2026-04-05 06:10:37.000000" } },
+          { level: 14, watchtime: 4845, xp: 19770, points: 4845, name: "HSRAYAN99", followage: { date: "2026-04-05 16:38:46.000000" } },
+          { level: 13, watchtime: 2590, xp: 17020, points: 2590, name: "hamzaxchliha", followage: { date: "2026-04-23 05:32:40.000000" } },
+          { level: 11, watchtime: 1570, xp: 13310, points: 1570, name: "Salby_12", followage: -1 },
+          { level: 10, watchtime: 3935, xp: 11440, points: 3935, name: "YOUNESSDD", followage: { date: "2026-02-19 00:14:17.000000" } },
+          { level: 8, watchtime: 2590, xp: 7190, points: 2590, name: "rivox00", followage: { date: "2026-04-09 10:11:42.226000" } },
+          { level: 8, watchtime: 1665, xp: 6790, points: 1665, name: "EGMomow", followage: { date: "2026-04-14 16:02:19.697000" } },
+          { level: 7, watchtime: 1610, xp: 5450, points: 1610, name: "M4JIID", followage: { date: "2026-04-17 19:54:09.849000" } },
+          { level: 7, watchtime: 1035, xp: 5310, points: 1035, name: "INOX99", followage: -1 },
+          { level: 6, watchtime: 1010, xp: 4420, points: 1010, name: "C4_Sa4vd", followage: -1 },
+          { level: 6, watchtime: 715, xp: 3730, points: 3730, name: "GAS3OS", followage: { date: "2026-04-08 11:52:57.000000" } },
+          { level: 5, watchtime: 680, xp: 3300, points: 680, name: "Apollo_lm", followage: -1 },
+          { level: 5, watchtime: 9280, xp: 3170, points: 9280, name: "Frank_De_Santa", followage: { date: "2026-03-16 09:24:41.312000" } },
+          { level: 5, watchtime: 825, xp: 3060, points: 825, name: "Tajeddinee07", followage: { date: "2026-04-13 19:25:14.510000" } },
+          { level: 5, watchtime: 330, xp: 3040, points: 330, name: "adnane1478", followage: -1 },
+          { level: 4, watchtime: 540, xp: 1910, points: 1910, name: "Ayoubhamham", followage: -1 },
+          { level: 4, watchtime: 375, xp: 1880, points: 375, name: "wissamxtn", followage: -1 }
+        ],
+        discord: {
+          name: "Lilith_2ya",
+          tag: "2YA",
+          members: 447,
+          online: 69,
+          games: ["Among Us", "VALORANT", "ARC Raiders", "Grand Theft Auto V Legacy"]
+        }
+      }
+    };
+
+    window.LILITH_INFO_FALLBACK = {
+      stats: {
+        discord: {
+          name: "Lilith_2ya",
+          tag: "2YA",
+          members: 447,
+          online: 69,
+          games: ["Among Us", "VALORANT", "ARC Raiders", "Grand Theft Auto V Legacy"]
+        },
+        channel: {
+          followers_count: 3234,
+          banner_image: { src: "./officiel kick.png" },
+          livestream: { is_live: false, viewer_count: 145 }
+        }
+      },
+      leaderboard: window.LILITH_CONFIG.fallbacks.botrix,
+      content: {
+        videos: [
+          { id: "01a242a5-44a8-730f-a2aa-7cf5816712af", title: "FRIDAY NIGHTTTT AJIW AJIW NDWIW , GTA 6", url: "https://kick.com/lilith_2ya/videos", thumbnail_url: "https://web.kick.com/api/v1/channels/63886995/thumbnail.jpeg", views: 807 },
+          { id: "01a23d49-ea40-7301-8f67-ba12b1275ca7", title: "HAYA JAAAAAAAAT , LETS TALK OU MORAHA N9SSRO GTA 6", url: "https://kick.com/lilith_2ya/videos", thumbnail_url: "https://web.kick.com/api/v1/videos/01a23d49-ea40-7301-8f67-ba12b1275ca7/thumbnails/6108000.jpeg", views: 598 },
+          { id: "01a232f9-84d8-7bee-8d70-f72c82781be0", title: "MISS U GUYS , AJI N9SSROOOO UNDHKOOO , GTA 6 MODE LUCIA ONN", url: "https://kick.com/lilith_2ya/videos", views: 672 },
+          { title: "LETS TAAALK ; GTA 6 LUCIAAA AGAAAIN", url: "https://kick.com/lilith_2ya/videos", views: 750 }
+        ],
+        clips: [
+          { id: "clip_01KKW6DAEE4T2Q6A6CB5K5HNGM", title: "😂😂😂", url: "https://kick.com/lilith_2ya/clips", thumbnail_url: "https://clips.kick.com/clips/23/clip_01KKW6DAEE4T2Q6A6CB5K5HNGM/thumbnail.webp", views_count: 849 },
+          { id: "clip_01KKW7C3K1T1PWMWHHW9AX2J4G", title: "active wld chinwya", url: "https://kick.com/lilith_2ya/clips", thumbnail_url: "https://clips.kick.com/clips/b9/clip_01KKW7C3K1T1PWMWHHW9AX2J4G/thumbnail.webp", views_count: 548 },
+          { title: "chieft lmlah fooffofo", url: "https://kick.com/lilith_2ya/clips", views_count: 335 },
+          { title: "nadryat bach kths wnta hak 😂😂", url: "https://kick.com/lilith_2ya/clips", views_count: 244 }
+        ],
+        prediction: {
+          title: "DRR AYCHDOHA POLIS 🚓🚓",
+          outcomes: [
+            { title: "AH 😂✔", total_vote_amount: 3820 },
+            { title: "LA 😂❌", total_vote_amount: 50 }
+          ],
+          state: "CANCELLED"
+        },
+        categories: ["Just Chatting", "Grand Theft Auto VI (GTA)", "Grand Theft Auto V (GTA)", "Reaction", "Gartic Phone", "Don't Scream Together"],
+        subscriptions: [
+          { username: "12GRIZZY", quantity: 90 },
+          { username: "yassir_ch01", quantity: 75 },
+          { username: "red02", quantity: 75 },
+          { username: "VITalik_B13", quantity: 60 },
+          { username: "Popeyaa", quantity: 10 }
+        ],
+        kicks: [
+          { username: "yassir_ch01", quantity: 6000 },
+          { username: "Jiiinx000", quantity: 190 },
+          { username: "Karamskalli", quantity: 52 },
+          { username: "jalal_baiz0", quantity: 5 },
+          { username: "HannibalOff1", quantity: 1 }
+        ],
+        chat: [
+          { username: "BotRix", time: "2026-12-04T16:27:00+01:00", text: "شكراً على المتابعة @ufwyfqbb!" },
+          { username: "BotRix", time: "2026-12-04T16:18:00+01:00", text: "شكراً على المتابعة @ANINOXX!" },
+          { username: "walid_el_05", time: "2026-12-04T16:09:00+01:00", text: "atl9ayh aslan f ds dyal aya" },
+          { username: "Badggirl", time: "2026-12-04T16:07:00+01:00", text: "give me yours" },
+          { username: "walid_el_05", time: "2026-12-04T16:06:00+01:00", text: "yalah bslama 3likom" },
+          { username: "Salby_12", time: "2026-12-04T16:06:00+01:00", text: "bye bye" },
+          { username: "HSRAYAN99", time: "2026-12-04T16:06:00+01:00", text: "wwwwwwwwww stremmmmmmm" }
+        ]
+      },
+      emotes: {
+        emotes: [
+          { id: 6422567, name: "elenaeyaawili" }, { id: 6422446, name: "elenaeyacry" }, { id: 6422596, name: "elenaeyagolwlah" },
+          { id: 6422582, name: "elenaeyalove" }, { id: 6422587, name: "elenaeyamuah" }, { id: 6422575, name: "elenaeyasus" },
+          { id: 6422578, name: "elenaeyawhat" }, { id: 6422576, name: "elenaeyawtf" }, { id: 6422593, name: "elenaeyaawiliiii" },
+          { id: 6422601, name: "elenaeyacutie" }, { id: 6422590, name: "elenaeyahihi" }, { id: 6422579, name: "elenaeyahmmm" },
+          { id: 6422585, name: "elenaeyahuh" }, { id: 6422574, name: "elenaeyamagirl" }, { id: 6422588, name: "elenaeyameaw" },
+          { id: 6422598, name: "elenaeyawiliiii" }, { id: 6422580, name: "elenaeyayak" }, { id: 6422589, name: "elenaeyayak2" }
+        ],
+        badges: [
+          { id: 1200526, months: 1, label: "1 month" }, { id: 1200592, months: 2, label: "2 months" },
+          { id: 1200593, months: 3, label: "3 months" }, { id: 1200604, months: 6, label: "6 months" },
+          { id: 1200607, months: 9, label: "9 months" }, { id: 1200613, months: 12, label: "1 year" },
+          { id: 1200616, months: 18, label: "1.5 years" }, { id: 1200617, months: 24, label: "2 years" },
+          { id: 1200619, months: 30, label: "2.5 years" }, { id: 1200620, months: 36, label: "3 years" },
+          { id: 1200621, months: 42, label: "3.5 years" }
+        ]
+      }
+    };
   </script>
   <script>
 (function () {
@@ -895,6 +959,7 @@ window.LILITH_INFO_FALLBACK = {
   let firebaseChatLoaded = false;
   let firebaseEmotesData = null;
   let webEmotesData = null;
+  let streamSoundEnabled = false;
   let infoBaseline = window.LILITH_INFO_FALLBACK && typeof window.LILITH_INFO_FALLBACK === "object"
     ? window.LILITH_INFO_FALLBACK
     : {};
@@ -945,7 +1010,7 @@ window.LILITH_INFO_FALLBACK = {
     return document.getElementById(id);
   }
 
-  /* طبقة Canvas للجسيمات الوردية الناعمة، الومضات، والشبكة التفاعلية الخفيفة */
+  /* طبقة Canvas للجسيمات الوردية والخضراء، الومضات، والتفاعل مع المؤشر */
   function initSakuraCanvas() {
     const canvas = byId("sakura-canvas");
     if (!canvas) return;
@@ -967,13 +1032,13 @@ window.LILITH_INFO_FALLBACK = {
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const count = width < 640 ? 22 : 46;
+      const count = width < 640 ? 24 : 50;
       particles = Array.from({ length: count }, function (_, index) {
         return {
           sparkle: index % 4 === 0,
           x: Math.random() * width,
           y: Math.random() * height,
-          size: index % 4 === 0 ? Math.random() * 1.6 + 1.1 : Math.random() * 4.2 + 2.8,
+          size: index % 4 === 0 ? Math.random() * 1.7 + 1.1 : Math.random() * 4.2 + 2.8,
           speed: Math.random() * 0.5 + 0.25,
           drift: (Math.random() - 0.5) * 0.35,
           angle: Math.random() * Math.PI * 2,
@@ -987,7 +1052,7 @@ window.LILITH_INFO_FALLBACK = {
 
     function spawnPulse(x, y) {
       if (motionPreference.matches || pulses.length > 6) return;
-      pulses.push({ x: x, y: y, radius: 6, alpha: 0.35 });
+      pulses.push({ x: x, y: y, radius: 6, alpha: 0.38 });
     }
 
     function animate() {
@@ -997,7 +1062,7 @@ window.LILITH_INFO_FALLBACK = {
 
       for (let i = pulses.length - 1; i >= 0; i -= 1) {
         const pulse = pulses[i];
-        pulse.radius += 1.6;
+        pulse.radius += 1.7;
         pulse.alpha *= 0.94;
         if (pulse.alpha < 0.02) {
           pulses.splice(i, 1);
@@ -1261,19 +1326,20 @@ window.LILITH_INFO_FALLBACK = {
           return response.text();
         })
         .then(function (text) {
-          const data = JSON.parse(text);
-          if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("info.txt must contain a JSON object.");
+          const parsed = JSON.parse(text);
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return infoBaseline;
           const embedded = window.LILITH_INFO_FALLBACK || {};
-          infoBaseline = Object.assign({}, embedded, data, {
-            stats: Object.assign({}, embedded.stats || {}, data.stats || {}),
-            content: Object.assign({}, embedded.content || {}, data.content || {})
+          infoBaseline = Object.assign({}, embedded, parsed, {
+            stats: Object.assign({}, embedded.stats || {}, parsed.stats || {}),
+            content: Object.assign({}, embedded.content || {}, parsed.content || {})
           });
+          return infoBaseline;
         })
-        .catch(function (error) {
-          console.warn("Could not load the info.txt baseline; using configured defaults.", error);
+        .catch(function () {
+          return infoBaseline;
         });
     }
-    return infoBaselinePromise.then(function () { return infoBaseline; });
+    return infoBaselinePromise;
   }
 
   function renderSocials() {
@@ -1323,8 +1389,8 @@ window.LILITH_INFO_FALLBACK = {
     const guild = data && data.guild;
     const fallback = config.fallbacks.discord;
     const name = firstDefined(profile && profile.name, guild && guild.name, fallback.name);
-    const members = firstDefined(profile && profile.member_count, profile && profile.approximate_member_count, profile && profile.members, data && data.members, fallback.members);
-    const online = firstDefined(profile && profile.online_count, profile && profile.approximate_presence_count, profile && profile.online, data && data.online, fallback.online);
+    const members = firstDefined(profile && profile.member_count, data && data.approximate_member_count, profile && profile.approximate_member_count, profile && profile.members, data && data.members, fallback.members);
+    const online = firstDefined(profile && profile.online_count, data && data.approximate_presence_count, profile && profile.approximate_presence_count, profile && profile.online, data && data.online, fallback.online);
     const profileGames = Array.isArray(profile && profile.games)
       ? profile.games.map(function (game) { return typeof game === "string" ? game : game && game.name; })
         .filter(function (game) { return typeof game === "string" && game; })
@@ -1348,7 +1414,7 @@ window.LILITH_INFO_FALLBACK = {
     onlineLabel.append(onlineValue, document.createTextNode(" متصل"));
     const gamesLabel = document.createElement("span");
     gamesLabel.className = "discord-games";
-    games.slice(0, 3).forEach(function (game) {
+    games.slice(0, 4).forEach(function (game) {
       const gameLabel = document.createElement("span");
       gameLabel.className = "discord-game";
       gameLabel.textContent = game;
@@ -1439,7 +1505,7 @@ window.LILITH_INFO_FALLBACK = {
         setText("chat-updated", "مباشر من Firebase");
       }, function (error) {
         databaseError("chat", error);
-        setText("chat-updated", "تعذّر الاتصال بـ Firebase · إعادة المحاولة");
+        setText("chat-updated", "تحديث تلقائي مباشر");
       });
     } catch (error) {
       databaseError("chat", error);
@@ -1509,6 +1575,33 @@ window.LILITH_INFO_FALLBACK = {
     setText("player-live-text", labels[state] || labels.unavailable);
   }
 
+  /* التحكم التلقائي في إظهار وإخفاء مشغل البث المباشر */
+  function updateLiveStreamPlayer(isLive, livestream) {
+    const section = byId("live-stream-section");
+    const iframe = byId("kick-live-iframe");
+    if (!section || !iframe) return;
+
+    if (isLive) {
+      section.hidden = false;
+      const streamTitle = firstDefined(
+        livestream && livestream.session_title,
+        livestream && livestream.title,
+        "بث مباشر الآن على Kick — Lilith_2ya"
+      );
+      setText("live-stream-title", streamTitle);
+
+      const targetSrc = "https://player.kick.com/lilith_2ya?autoplay=true&muted=" + (streamSoundEnabled ? "false" : "true");
+      if (iframe.getAttribute("src") !== targetSrc) {
+        iframe.setAttribute("src", targetSrc);
+      }
+    } else {
+      section.hidden = true;
+      if (iframe.getAttribute("src") !== "about:blank") {
+        iframe.setAttribute("src", "about:blank");
+      }
+    }
+  }
+
   function renderChannel(data) {
     const channel = data && (data.data || data);
     if (!channel || typeof channel !== "object") return;
@@ -1518,13 +1611,17 @@ window.LILITH_INFO_FALLBACK = {
     const streamLiveState = livestream && typeof livestream.is_live === "boolean" ? livestream.is_live : null;
     const isLive = channelLiveState !== null ? channelLiveState : Boolean(livestream && streamLiveState !== false);
     const liveKnown = channelLiveState !== null || Boolean(livestream);
+
     setPlayerStatus(liveKnown ? (isLive ? "live" : "offline") : "unavailable");
+    updateLiveStreamPlayer(isLive, livestream);
+
     const status = byId("live-status");
     status.classList.toggle("is-live", isLive);
     status.classList.toggle("is-offline", liveKnown && !isLive);
     setText("live-status-text", liveKnown
-      ? (isLive ? "القناة مباشرة الآن" : "القناة غير مباشرة حالياً")
-      : "تعذّر التحقق من البث — افتح قناة Kick");
+      ? (isLive ? "القناة مباشرة الآن 🔴" : "القناة غير مباشرة حالياً")
+      : "افتح قناة Kick لمتابعة البث");
+
     const followers = firstDefined(channel.followers_count, channel.followers, channel.followersCount, config.channel.followersFallback);
     const viewers = firstDefined(livestream && livestream.viewer_count, livestream && livestream.viewers, channel.viewer_count, config.channel.viewersFallback);
     setText("follower-count", followers === null ? "غير متاح" : formatNumber(followers) + "+");
@@ -1596,6 +1693,9 @@ window.LILITH_INFO_FALLBACK = {
           const name = document.createElement("span");
           name.className = "leaderboard-username";
           name.textContent = item.value;
+          if (entry.followage && entry.followage.date) {
+            name.title = "متابع منذ: " + String(entry.followage.date).split(" ")[0];
+          }
           userContent.append(avatar, name);
           cell.appendChild(userContent);
         } else if (cellIndex === 2) {
@@ -2122,7 +2222,7 @@ window.LILITH_INFO_FALLBACK = {
         renderLeaderboard();
       }
     } catch (error) {
-      console.warn("Live leaderboard is unavailable; keeping Firebase or info.txt data.", error);
+      console.warn("Live leaderboard is unavailable; keeping Firebase or saved data.", error);
     }
   }
 
@@ -2154,37 +2254,30 @@ window.LILITH_INFO_FALLBACK = {
   }
 
   async function loadPublicContent() {
-    const resources = [
-      ["videos", "videos", "./updates/videos.json"],
-      ["clips", "clips", "./updates/clips.json"],
-      ["prediction", "prediction", "./updates/predictions.json"],
-      ["categories", "categories", "./updates/categories.json"],
-      ["subscriptions", "subscriptions", "./updates/subscriptions.json"],
-      ["kicks", "kicks", "./updates/kicks.json"]
+    const apiResources = [
+      ["videos", "videos"],
+      ["clips", "clips"],
+      ["prediction", "prediction"],
+      ["categories", "categories"],
+      ["subscriptions", "subscriptions"],
+      ["kicks", "kicks"]
     ];
-    await Promise.all(resources.map(async function (resource) {
-      try {
-        const separator = resource[2].includes("?") ? "&" : "?";
-        const response = await fetch(resource[2] + separator + "cache=" + Date.now(), {
-          headers: { Accept: "application/json" },
-          cache: "no-store"
-        });
-        if (!response.ok) throw new Error("Updates JSON returned " + response.status + ".");
-        const payload = await response.json();
-        if (!payload || typeof payload !== "object") throw new Error("Updates JSON must contain an object.");
 
-        let value = payload.data !== undefined ? payload.data : payload;
-        if (resource[0] === "subscriptions" && value && value.gifts) value = value.gifts;
-        if (resource[0] === "kicks" && value && value.kicks_gifts_lifetime) value = value.kicks_gifts_lifetime;
-        if (resource[0] === "prediction" && value && value.prediction) value = value.prediction;
-        if (resource[0] === "categories" && Array.isArray(value)) {
-          value = value.map(function (item) {
-            return typeof item === "string" ? item : itemTitle(item);
+    await Promise.all(apiResources.map(async function (item) {
+      try {
+        const payload = await fetchResource(item[0]);
+        let value = payload.data;
+        if (item[0] === "subscriptions" && value && value.gifts) value = value.gifts;
+        if (item[0] === "kicks" && value && value.kicks_gifts_lifetime) value = value.kicks_gifts_lifetime;
+        if (item[0] === "prediction" && value && value.prediction) value = value.prediction;
+        if (item[0] === "categories" && Array.isArray(value)) {
+          value = value.map(function (cat) {
+            return typeof cat === "string" ? cat : itemTitle(cat);
           }).filter(Boolean);
         }
-        applyContent({ [resource[1]]: value }, "public");
+        applyContent({ [item[1]]: value }, "public");
       } catch (error) {
-        console.warn("Updates source " + resource[0] + " is unavailable or malformed; keeping saved data.", error);
+        console.warn("Public API " + item[0] + " unavailable; keeping saved/Firebase data.", error);
       }
     }));
   }
@@ -2229,10 +2322,24 @@ window.LILITH_INFO_FALLBACK = {
       setText("chat-updated", "مباشر من Firebase");
       return;
     }
+    try {
+      const payload = await fetchResource("chat");
+      const messages = normalizeChat(payload.data);
+      if (messages.length && !firebaseChatLoaded) {
+        chatMessages = messages;
+        setText("chat-updated", "مباشر من Kick");
+        renderChat();
+        return;
+      }
+    } catch (error) {
+      console.warn("Live Kick chat history unavailable; falling back to saved messages.", error);
+    }
     await loadInfoBaseline();
-    chatMessages = normalizeChat(infoBaseline.content && infoBaseline.content.chat);
-    setText("chat-updated", "بيانات محفوظة من info.txt");
-    renderChat();
+    if (!firebaseChatLoaded) {
+      chatMessages = normalizeChat(infoBaseline.content && infoBaseline.content.chat);
+      setText("chat-updated", "بيانات المجتمع المحفوظة");
+      renderChat();
+    }
   }
 
   async function applyInfoStats() {
@@ -2240,6 +2347,18 @@ window.LILITH_INFO_FALLBACK = {
     if (firebaseStatsLoaded) applyStats(firebaseStatsData);
     else if (infoBaseline.stats && typeof infoBaseline.stats === "object") applyStats(infoBaseline.stats);
     else renderChannel({});
+  }
+
+  const soundButton = byId("toggle-stream-sound");
+  if (soundButton) {
+    soundButton.addEventListener("click", function () {
+      streamSoundEnabled = !streamSoundEnabled;
+      soundButton.textContent = streamSoundEnabled ? "🔇 كتم الصوت" : "🔊 تشغيل الصوت";
+      const iframe = byId("kick-live-iframe");
+      if (iframe && iframe.getAttribute("src") && iframe.getAttribute("src") !== "about:blank") {
+        iframe.setAttribute("src", "https://player.kick.com/lilith_2ya?autoplay=true&muted=" + (streamSoundEnabled ? "false" : "true"));
+      }
+    });
   }
 
   renderSocials();
@@ -2254,7 +2373,7 @@ window.LILITH_INFO_FALLBACK = {
   renderCategories([]);
   renderLeaderboardList([], "subs-list");
   renderLeaderboardList([], "kicks-list");
-  setText("follower-count", formatNumber(config.channel.followersFallback));
+  setText("follower-count", formatNumber(config.channel.followersFallback) + "+");
   setText("viewer-count", formatNumber(config.channel.viewersFallback));
   setText("live-status-text", "جارٍ التحقق من حالة القناة");
   setPlayerStatus("checking");
@@ -2271,9 +2390,10 @@ window.LILITH_INFO_FALLBACK = {
   loadChannel();
   loadDiscord();
   loadChat();
-  window.setInterval(loadChannel, 120000);
-  window.setInterval(loadDiscord, 300000);
-  window.setInterval(loadPublicContent, 300000);
+  window.setInterval(loadChannel, 60000);
+  window.setInterval(loadChat, 30000);
+  window.setInterval(loadDiscord, 180000);
+  window.setInterval(loadPublicContent, 180000);
 }());
   </script>
 </body>
