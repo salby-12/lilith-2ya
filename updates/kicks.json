@@ -1,0 +1,37 @@
+{
+  "data": {
+    "kicks_gifts_lifetime": [
+      {
+        "quantity": 6000,
+        "user_id": 61642011,
+        "username": "yassir_ch01"
+      },
+      {
+        "quantity": 190,
+        "user_id": 332352,
+        "username": "Jiiinx000"
+      },
+      {
+        "quantity": 52,
+        "user_id": 54860430,
+        "username": "Karamskalli"
+      },
+      {
+        "quantity": 5,
+        "user_id": 52834324,
+        "username": "jalal_baiz0"
+      },
+      {
+        "quantity": 1,
+        "user_id": 25120332,
+        "username": "HannibalOff1"
+      }
+    ],
+    "kicks_gifts_lifetime_enabled": true,
+    "kicks_gifts_month": [],
+    "kicks_gifts_month_enabled": true,
+    "kicks_gifts_week": [],
+    "kicks_gifts_week_enabled": true
+  },
+  "message": "Success"
+}

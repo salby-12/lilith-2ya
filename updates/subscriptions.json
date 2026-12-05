@@ -1,0 +1,62 @@
+{
+  "data": {
+    "gifts": [
+      {
+        "quantity": 90,
+        "user_id": 17359107,
+        "username": "12GRIZZY"
+      },
+      {
+        "quantity": 75,
+        "user_id": 61642011,
+        "username": "yassir_ch01"
+      },
+      {
+        "quantity": 75,
+        "user_id": 1142447,
+        "username": "red02"
+      },
+      {
+        "quantity": 60,
+        "user_id": 16485002,
+        "username": "VITalik_B13"
+      },
+      {
+        "quantity": 10,
+        "user_id": 35731816,
+        "username": "Popeyaa"
+      },
+      {
+        "quantity": 10,
+        "user_id": 48161666,
+        "username": "ninioelle"
+      },
+      {
+        "quantity": 5,
+        "user_id": 6634938,
+        "username": "JAHENNAAM"
+      },
+      {
+        "quantity": 5,
+        "user_id": 37305920,
+        "username": "UZ_HAMOZA"
+      },
+      {
+        "quantity": 5,
+        "user_id": 81754024,
+        "username": "ID_HOUS"
+      },
+      {
+        "quantity": 3,
+        "user_id": 20499752,
+        "username": "Boushaq"
+      }
+    ],
+    "gifts_enabled": true,
+    "gifts_month": [],
+    "gifts_month_enabled": true,
+    "gifts_week": [],
+    "gifts_week_enabled": true
+  },
+  "message": "Success"
+}

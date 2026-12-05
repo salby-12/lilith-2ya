@@ -1,0 +1,55 @@
+{
+  "data": {
+    "prediction": {
+      "id": "01M8HMZ0HXVRBX6XV0B6J0BA6G",
+      "channel_id": 63886995,
+      "title": "DRR AYCHDOHA POLIS 🚓🚓",
+      "outcomes": [
+        {
+          "id": "01M8HMZ0HXVRBX6XV0B9EH55BS",
+          "title": "AH 😂✔",
+          "total_vote_amount": 3820,
+          "vote_count": 2,
+          "return_rate": 1.0130891,
+          "top_users": [
+            {
+              "id": 37426499,
+              "username": "BG_Mehdiiix",
+              "amount": 3740
+            },
+            {
+              "id": 16280476,
+              "username": "UZ_MA39ODA",
+              "amount": 80
+            }
+          ]
+        },
+        {
+          "id": "01M8HMZ0HXVRBX6XV0BCR4YJXG",
+          "title": "LA😂❌",
+          "total_vote_amount": 50,
+          "vote_count": 2,
+          "return_rate": 77.4,
+          "top_users": [
+            {
+              "id": 69389182,
+              "username": "HSRAYAN99",
+              "amount": 40
+            },
+            {
+              "id": 21529717,
+              "username": "EienYoru",
+              "amount": 10
+            }
+          ]
+        }
+      ],
+      "duration": 300,
+      "created_at": "2026-11-28T17:59:02Z",
+      "updated_at": "2026-11-29T17:59:04Z",
+      "locked_at": "2026-11-28T18:04:02Z",
+      "state": "CANCELLED"
+    }
+  },
+  "message": "Success"
+}

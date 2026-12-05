@@ -1,0 +1,151 @@
+{
+  "data": [
+    {
+      "banner": {
+        "src": "https://files.kick.com/images/subcategories/15/banner/5546d68b-e9f9-49f9-a658-9d2ece637064",
+        "srcset": "https://files.kick.com/images/subcategories/15/banner/responsives/5546d68b-e9f9-49f9-a658-9d2ece637064___banner_408_408.webp 408w, https://files.kick.com/images/subcategories/15/banner/responsives/5546d68b-e9f9-49f9-a658-9d2ece637064___banner_341_341.webp 341w, https://files.kick.com/images/subcategories/15/banner/responsives/5546d68b-e9f9-49f9-a658-9d2ece637064___banner_285_285.webp 285w, https://files.kick.com/images/subcategories/15/banner/responsives/5546d68b-e9f9-49f9-a658-9d2ece637064___banner_238_238.webp 238w"
+      },
+      "id": 15,
+      "name": "Just Chatting",
+      "slug": "just-chatting",
+      "tags": [
+        "IRL",
+        "Casual"
+      ],
+      "viewers": 144993
+    },
+    {
+      "banner": {
+        "src": "https://files.kick.com/images/subcategories/13155/banner/52ddce2b-7aee-4097-9cf4-7e8de52fa6b7",
+        "srcset": "https://files.kick.com/images/subcategories/13155/banner/responsives/52ddce2b-7aee-4097-9cf4-7e8de52fa6b7___banner_460_460.webp 460w, https://files.kick.com/images/subcategories/13155/banner/responsives/52ddce2b-7aee-4097-9cf4-7e8de52fa6b7___banner_384_384.webp 384w, https://files.kick.com/images/subcategories/13155/banner/responsives/52ddce2b-7aee-4097-9cf4-7e8de52fa6b7___banner_321_321.webp 321w, https://files.kick.com/images/subcategories/13155/banner/responsives/52ddce2b-7aee-4097-9cf4-7e8de52fa6b7___banner_269_269.webp 269w, https://files.kick.com/images/subcategories/13155/banner/responsives/52ddce2b-7aee-4097-9cf4-7e8de52fa6b7___banner_225_225.webp 225w, https://files.kick.com/images/subcategories/13155/banner/responsives/52ddce2b-7aee-4097-9cf4-7e8de52fa6b7___banner_188_188.webp 188w"
+      },
+      "id": 13155,
+      "name": "Grand Theft Auto VI (GTA)",
+      "slug": "grand-theft-auto-vi",
+      "tags": [
+        "Shooter",
+        "Adventure",
+        "Open World"
+      ],
+      "viewers": 63437
+    },
+    {
+      "banner": {
+        "src": "https://files.kick.com/images/subcategories/8/banner/dfc3bcf9-6dd1-4f88-bdac-066f17b7d14d",
+        "srcset": "https://files.kick.com/images/subcategories/8/banner/responsives/dfc3bcf9-6dd1-4f88-bdac-066f17b7d14d___banner_600_600.webp 600w, https://files.kick.com/images/subcategories/8/banner/responsives/dfc3bcf9-6dd1-4f88-bdac-066f17b7d14d___banner_501_501.webp 501w, https://files.kick.com/images/subcategories/8/banner/responsives/dfc3bcf9-6dd1-4f88-bdac-066f17b7d14d___banner_420_420.webp 420w, https://files.kick.com/images/subcategories/8/banner/responsives/dfc3bcf9-6dd1-4f88-bdac-066f17b7d14d___banner_351_351.webp 351w, https://files.kick.com/images/subcategories/8/banner/responsives/dfc3bcf9-6dd1-4f88-bdac-066f17b7d14d___banner_294_294.webp 294w, https://files.kick.com/images/subcategories/8/banner/responsives/dfc3bcf9-6dd1-4f88-bdac-066f17b7d14d___banner_245_245.webp 245w"
+      },
+      "id": 8,
+      "name": "Grand Theft Auto V (GTA)",
+      "slug": "grand-theft-auto-v",
+      "tags": [
+        "Shooter",
+        "Action",
+        "Open World"
+      ],
+      "viewers": 112869
+    },
+    {
+      "banner": {
+        "src": "https://files.kick.com/images/subcategories/7333/banner/e44e04cc-16a0-4fa3-b121-d358a7d28669",
+        "srcset": "https://files.kick.com/images/subcategories/7333/banner/responsives/e44e04cc-16a0-4fa3-b121-d358a7d28669___banner_285_380.webp 285w"
+      },
+      "id": 7333,
+      "name": "Reaction",
+      "slug": "reaction",
+      "tags": [
+        "Puzzle"
+      ],
+      "viewers": 2
+    },
+    {
+      "banner": {
+        "src": "https://files.kick.com/images/subcategories/1967/banner/cobw2s.jpg",
+        "srcset": "https://files.kick.com/images/subcategories/1967/banner/responsives/cobw2s___banner_528_528.webp 528w, https://files.kick.com/images/subcategories/1967/banner/responsives/cobw2s___banner_441_441.webp 441w, https://files.kick.com/images/subcategories/1967/banner/responsives/cobw2s___banner_369_369.webp 369w, https://files.kick.com/images/subcategories/1967/banner/responsives/cobw2s___banner_309_309.webp 309w, https://files.kick.com/images/subcategories/1967/banner/responsives/cobw2s___banner_258_258.webp 258w"
+      },
+      "id": 1967,
+      "name": "Gartic Phone",
+      "slug": "gartic-phone",
+      "tags": [
+        "Quiz / Trivia"
+      ],
+      "viewers": 0
+    },
+    {
+      "banner": {
+        "src": "https://files.kick.com/images/subcategories/11741/banner/00fe0e9b-3701-45c9-bc74-c3ea86da142c",
+        "srcset": "https://files.kick.com/images/subcategories/11741/banner/responsives/00fe0e9b-3701-45c9-bc74-c3ea86da142c___banner_285_285.webp 285w"
+      },
+      "id": 11741,
+      "name": "Don't Scream Together",
+      "slug": "dont-scream-together",
+      "tags": [
+        "Indie",
+        "Horror",
+        "Simulator"
+      ],
+      "viewers": 6
+    },
+    {
+      "banner": {
+        "src": "https://files.kick.com/images/subcategories/4472/banner/co9rk1.jpg",
+        "srcset": "https://files.kick.com/images/subcategories/4472/banner/responsives/co9rk1___banner_528_528.webp 528w, https://files.kick.com/images/subcategories/4472/banner/responsives/co9rk1___banner_441_441.webp 441w, https://files.kick.com/images/subcategories/4472/banner/responsives/co9rk1___banner_369_369.webp 369w, https://files.kick.com/images/subcategories/4472/banner/responsives/co9rk1___banner_309_309.webp 309w, https://files.kick.com/images/subcategories/4472/banner/responsives/co9rk1___banner_258_258.webp 258w"
+      },
+      "id": 4472,
+      "name": "ARC Raiders",
+      "slug": "arc-raiders",
+      "tags": [
+        "Shooter",
+        "Action",
+        "Science fiction"
+      ],
+      "viewers": 353
+    },
+    {
+      "banner": {
+        "src": "https://files.kick.com/images/subcategories/12302/banner/8628b2ef-41d2-4985-babb-99645a3dfe9b",
+        "srcset": "https://files.kick.com/images/subcategories/12302/banner/responsives/8628b2ef-41d2-4985-babb-99645a3dfe9b___banner_264_264.webp 264w, https://files.kick.com/images/subcategories/12302/banner/responsives/8628b2ef-41d2-4985-babb-99645a3dfe9b___banner_220_220.webp 220w"
+      },
+      "id": 12302,
+      "name": "Burglin' Gnomes",
+      "slug": "burglin-gnomes",
+      "tags": [
+        "Adventure",
+        "Indie"
+      ],
+      "viewers": 3
+    },
+    {
+      "banner": {
+        "src": "https://files.kick.com/images/subcategories/257/banner/co69f8.jpg",
+        "srcset": "https://files.kick.com/images/subcategories/257/banner/responsives/co69f8___banner_528_528.webp 528w, https://files.kick.com/images/subcategories/257/banner/responsives/co69f8___banner_441_441.webp 441w, https://files.kick.com/images/subcategories/257/banner/responsives/co69f8___banner_369_369.webp 369w, https://files.kick.com/images/subcategories/257/banner/responsives/co69f8___banner_309_309.webp 309w"
+      },
+      "id": 257,
+      "name": "Devour",
+      "slug": "devour",
+      "tags": [
+        "Horror",
+        "Survival",
+        "Stealth",
+        "Indie",
+        "Game",
+        "Action"
+      ],
+      "viewers": 0
+    },
+    {
+      "banner": {
+        "src": "https://files.kick.com/images/subcategories/9029/banner/coa755.jpg",
+        "srcset": "https://files.kick.com/images/subcategories/9029/banner/responsives/coa755___banner_528_528.webp 528w, https://files.kick.com/images/subcategories/9029/banner/responsives/coa755___banner_441_441.webp 441w, https://files.kick.com/images/subcategories/9029/banner/responsives/coa755___banner_369_369.webp 369w, https://files.kick.com/images/subcategories/9029/banner/responsives/coa755___banner_309_309.webp 309w, https://files.kick.com/images/subcategories/9029/banner/responsives/coa755___banner_258_258.webp 258w"
+      },
+      "id": 9029,
+      "name": "EA Sports FC 25",
+      "slug": "ea-sports-fc-25",
+      "tags": [
+        "Simulator",
+        "Sport"
+      ],
+      "viewers": 0
+    }
+  ],
+  "message": "success"
+}

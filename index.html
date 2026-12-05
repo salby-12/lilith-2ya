@@ -1971,19 +1971,36 @@ window.LILITH_INFO_FALLBACK = {
 
   async function loadPublicContent() {
     const resources = [
-      ["videos", "videos"],
-      ["clips", "clips"],
-      ["prediction", "prediction"],
-      ["categories", "categories"],
-      ["subscriptions", "subscriptions"],
-      ["kicks", "kicks"]
+      ["videos", "videos", "./updates/videos.json"],
+      ["clips", "clips", "./updates/clips.json"],
+      ["prediction", "prediction", "./updates/predictions.json"],
+      ["categories", "categories", "./updates/categories.json"],
+      ["subscriptions", "subscriptions", "./updates/subscriptions.json"],
+      ["kicks", "kicks", "./updates/kicks.json"]
     ];
     await Promise.all(resources.map(async function (resource) {
       try {
-        const payload = await fetchResource(resource[0]);
-        applyContent({ [resource[1]]: payload.data }, "public");
+        const separator = resource[2].includes("?") ? "&" : "?";
+        const response = await fetch(resource[2] + separator + "cache=" + Date.now(), {
+          headers: { Accept: "application/json" },
+          cache: "no-store"
+        });
+        if (!response.ok) throw new Error("Updates JSON returned " + response.status + ".");
+        const payload = await response.json();
+        if (!payload || typeof payload !== "object") throw new Error("Updates JSON must contain an object.");
+
+        let value = payload.data !== undefined ? payload.data : payload;
+        if (resource[0] === "subscriptions" && value && value.gifts) value = value.gifts;
+        if (resource[0] === "kicks" && value && value.kicks_gifts_lifetime) value = value.kicks_gifts_lifetime;
+        if (resource[0] === "prediction" && value && value.prediction) value = value.prediction;
+        if (resource[0] === "categories" && Array.isArray(value)) {
+          value = value.map(function (item) {
+            return typeof item === "string" ? item : itemTitle(item);
+          }).filter(Boolean);
+        }
+        applyContent({ [resource[1]]: value }, "public");
       } catch (error) {
-        console.warn("Public " + resource[0] + " data is unavailable; keeping saved data.", error);
+        console.warn("Updates source " + resource[0] + " is unavailable or malformed; keeping saved data.", error);
       }
     }));
   }
@@ -2024,18 +2041,14 @@ window.LILITH_INFO_FALLBACK = {
   }
 
   async function loadChat() {
-    if (firebaseChatLoaded) return;
-    try {
-      const payload = await fetchResource("chat");
-      const messages = normalizeChat(payload.data);
-      const now = new Date();
-      setText("chat-updated", "آخر تحديث " + now.toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" }) + " · كل 30 ثانية");
-      if (!messages.length) return;
-      applyContent({ chat: payload.data }, "public");
-    } catch (error) {
-      console.warn("Live chat history is unavailable; keeping saved messages.", error);
-      setText("chat-updated", "تعذّر تحديث الرسائل · إعادة المحاولة بعد 30 ثانية");
+    if (firebaseChatLoaded) {
+      setText("chat-updated", "مباشر من Firebase");
+      return;
     }
+    await loadInfoBaseline();
+    chatMessages = normalizeChat(infoBaseline.content && infoBaseline.content.chat);
+    setText("chat-updated", "بيانات محفوظة من info.txt");
+    renderChat();
   }
 
   async function applyInfoStats() {
@@ -2075,7 +2088,6 @@ window.LILITH_INFO_FALLBACK = {
   loadDiscord();
   loadChat();
   window.setInterval(loadChannel, 120000);
-  window.setInterval(loadChat, 30000);
   window.setInterval(loadDiscord, 300000);
   window.setInterval(loadPublicContent, 300000);
 }());
