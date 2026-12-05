@@ -109,8 +109,8 @@
             <span class="count-label" id="leaderboard-count">20 عضو</span>
           </div>
           <div class="table-tools"><label class="search-box"><span aria-hidden="true">⌕</span><input id="leaderboard-search" type="search" placeholder="ابحث عن اسم…" autocomplete="off"></label><label class="sort-select"><span>الترتيب:</span><select id="leaderboard-sort" aria-label="ترتيب المتصدرين"><option value="xp">الخبرة XP</option><option value="points">النقاط</option><option value="watchtime">وقت المشاهدة</option><option value="level">المستوى</option></select></label></div>
-          <div class="table-scroll"><table class="leaderboard-table"><thead><tr><th>#</th><th>المشاهد</th><th>المستوى</th><th>النقاط</th><th>الخبرة</th><th>المشاهدة</th></tr></thead><tbody id="leaderboard-body"><tr><td colspan="6" class="empty-state">جارٍ تحميل القائمة…</td></tr></tbody></table></div>
-          <p class="panel-footnote" id="leaderboard-note">تُعرض البيانات المحفوظة عند تعذر الاتصال المباشر.</p>
+          <div class="table-scroll"><table class="leaderboard-table"><colgroup><col class="rank-column"><col class="member-column"><col class="level-column"><col class="points-column"><col class="xp-column"><col class="watchtime-column"></colgroup><thead><tr><th>#</th><th>المشاهد</th><th>المستوى</th><th>النقاط</th><th>الخبرة</th><th>المشاهدة</th></tr></thead><tbody id="leaderboard-body"><tr><td colspan="6" class="empty-state">جارٍ تحميل القائمة…</td></tr></tbody></table></div>
+          <p class="panel-footnote" id="leaderboard-note">تُحدّث القائمة تلقائياً عند توفر بيانات مباشرة.</p>
         </article>
 
         <article class="panel chat-panel" id="live-chat">
@@ -120,7 +120,7 @@
           </div>
           <label class="search-box chat-search"><span aria-hidden="true">⌕</span><input id="chat-search" type="search" placeholder="ابحث في الرسائل…" autocomplete="off"></label>
           <div class="chat-feed" id="chat-feed" aria-live="polite"><div class="empty-state">جارٍ جلب سجل الشات…</div></div>
-          <div class="chat-footer"><span id="chat-updated">الشات المباشر عبر Kick</span><a href="https://kick.com/lilith_2ya" target="_blank" rel="noopener noreferrer">افتح الشات المباشر <span aria-hidden="true">↗</span></a></div>
+          <div class="chat-footer"><span id="chat-updated">تحديث تلقائي كل 30 ثانية</span><a href="https://kick.com/lilith_2ya" target="_blank" rel="noopener noreferrer">افتح الشات المباشر <span aria-hidden="true">↗</span></a></div>
         </article>
       </div>
     </section>
